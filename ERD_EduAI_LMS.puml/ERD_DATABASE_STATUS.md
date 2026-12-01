@@ -1,6 +1,8 @@
 # ERD v2.2 – Trạng thái database và kế hoạch migration
 
-> Cập nhật: 28/11/2026 (thiết kế P0.3 trước triển khai – mục 1.5 mới; 2, 4.3.2, 4.6, 4.7, 4.8, 4.8.1, 6, 9, 10, 11, 12:
+> Cập nhật: **02/12/2026** (đồng bộ trạng thái sau P0.3-3: P0.3-1 → P0.3-3 đã có migration và implementation; AI tạo
+> quiz đã triển khai; ghi rõ API/chức năng chưa có – các mục đầu tài liệu, 1.5, 2, 4.3.2, 4.7.1, 4.8, 4.8.1, 5, 5.1,
+> 8.1, 8.3, 9, 10, 11, 12) · 28/11/2026 (thiết kế P0.3 trước triển khai – mục 1.5 mới; 2, 4.3.2, 4.6, 4.7, 4.8, 4.8.1, 6, 9, 10, 11, 12:
 > `submissions.client_attempt_token`, `enrollments.progress_scope_link_id`, chứng chỉ HTML; phạm vi P0.3-1 → P0.3-4 tạo
 > 6 bảng, sửa 2 bảng – **chưa có migration**; chốt chi tiết S5.4b-4: UNIQUE(`user_id`, `client_attempt_token`), chuẩn hóa
 > câu trả lời, `certificate_code_suffix` UNIQUE, mốc tiến độ bắt buộc + guard backfill; chốt S5.4b-6: snapshot bài nộp,
@@ -13,17 +15,22 @@
 > C1–C3 – mục 1.4) · ERD: `plantuml_export.puml` (v2.2) · Bản v2.1: lịch sử Git, commit `35e81c5`
 > · Bản gốc trước v2: `plantuml_export.v1-before-update.puml`
 >
-> **Trạng thái database chính `eduai_lms` (MySQL 8.4.3, đọc chỉ đọc sau khi chạy P0.2a ngày 22/11/2026):**
-> **23 migration** đã chạy (14 cũ ở batch 1–4, **9 migration P0.2a ở batch 5**), 0 chờ; **24 bảng**; **16 CHECK**,
-> tất cả `ENFORCED`; schema **24/24 bảng giống hệt** `eduai_lms_test` (hash `SHOW CREATE TABLE`), nơi 9 migration đã
-> qua 171/171 phép kiểm chứng. Dữ liệu: `users` = 2 dòng (đều `student`, chưa có admin); 6 bảng mới của P0.2a và mọi
-> bảng nghiệp vụ khác = 0 dòng. Chi tiết: mục 3.1.
+> **Trạng thái 02/12/2026 – tách ba phạm vi:**
 >
-> **P0.2a (schema/migration) đã commit `ac71a08`. P0.2b (model, policy, service, API admin và sinh viên cho khóa học,
-> học liệu, quiz khóa học, đăng ký) đã triển khai và kiểm thử** (PHPUnit 588/588; race condition RC1–RC9 trên MySQL
-> `eduai_lms_test` – mục 4.2.2), chưa có giao diện khóa học. Các phần ghi `[P0.3]` / `<<… P0.3+>>` vẫn là THIẾT KẾ,
-> chưa có migration. Sơ đồ chưa render được bằng PlantUML trên
-> máy này (không có Java/PlantUML); cú pháp, alias và quan hệ được kiểm tra bằng script.
+> | Phạm vi | Trạng thái |
+> |---|---|
+> | Mã nguồn (Git) | **30 migration**: 14 cũ, 9 P0.2a (`2026_11_20_*`, commit `51b119e`), 5 P0.3-1/P0.3-2 (`2026_11_29_*`, commit `5f28a62`), 2 P0.3-3 (`2026_12_01_*`, commit `7950068`); **32 CHECK có tên** (chỉ tạo trên MySQL) |
+> | `eduai_lms_test` | Quan sát 02/12/2026 (P0.3-3D): 30 migration (2 migration chứng chỉ ở batch 21, 22), 28 bảng, có dữ liệu demo; 6 CHECK chứng chỉ đã kiểm chứng (mục 8.1) |
+> | `eduai_lms` | **Chưa xác minh** từ sau P0.2a. Lần đọc cuối (22/11/2026): 23 migration, 24 bảng, 16 CHECK, schema 24/24 bảng giống `eduai_lms_test` lúc đó (mục 3.1). **Không khẳng định** đã chạy migration P0.3 |
+>
+> **Implementation:** P0.2a (`51b119e`), P0.2b – model, policy, service, API khóa học/học liệu/quiz/đăng ký
+> (`7a2e963`, PHPUnit + RC1–RC9 – mục 4.2.2), giao diện quản trị (`f5c7454`) và sinh viên (S1–S4, `3ec3c70` … `2048283`),
+> P0.3-1 làm quiz khóa học (`5f28a62`), AI tạo quiz + tiến độ C1 (`b349f30`), xác nhận hoàn thành học liệu + xét hoàn
+> thành + cấp/tra cứu chứng chỉ (`7950068` backend, `55a10a5` frontend). **Chưa triển khai:** P0.3-4 video (mục 4.9),
+> API lịch sử/xem lại bài làm (mục 4.7.1), thu hồi/khôi phục chứng chỉ (mục 4.8.1), nhóm cá nhân hóa/AI (mục 9). Các
+> hash cũ (`ac71a08`, …) trong lịch sử tài liệu không còn tồn tại sau khi lịch sử Git được tạo lại ngày 30/11/2026.
+> Sơ đồ chưa render được bằng PlantUML trên máy này (không có Java/PlantUML); cú pháp, alias và quan hệ được kiểm tra
+> bằng script.
 >
 > Cùng MySQL server còn database của các dự án khác: mọi lệnh migration chỉ được chạy trên `eduai_lms` (hoặc
 > `eduai_lms_test` khi được duyệt), sau khi xác nhận tên database.
@@ -88,34 +95,49 @@
 ### 1.5 Quyết định thiết kế P0.3 (28/11/2026 – trước triển khai, chưa có migration)
 Mã `P3-Dx` để không trùng D1/D2 ở mục 1.4.
 
-| # | Nội dung | Quyết định | Thể hiện trong thiết kế |
-|---|---|---|---|
-| P3-D1 | Bảng `submissions` | **Sửa trực tiếp** bảng hiện có; migration có guard "dừng nếu bảng có dữ liệu", không tự xóa/chuyển dữ liệu. Đã kiểm tra chỉ đọc 28/11/2026: `submissions` = 0 dòng trên cả `eduai_lms` và `eduai_lms_test` | Mục 2, 9 |
-| P3-D2 | Vòng đời bài làm | **Nộp một lần**, không có trạng thái "đang làm". Thêm `submissions.client_attempt_token` CHAR(36) với **UNIQUE(`user_id`, `client_attempt_token`)** (chốt 28/11/2026 – S5.4b-4; phạm vi token độc lập theo người dùng): cùng user + token + quiz + nội dung (đã chuẩn hóa) → trả bài nộp cũ (200), không tạo dòng mới; cùng user + token nhưng khác quiz hoặc khác nội dung → 409 xung đột idempotency, không lộ dữ liệu bài nộp | Mục 4.7 |
-| P3-D3 | Số lần làm | Không giới hạn số lần làm `official`, không thời gian chờ; điểm cao nhất của từng quiz bắt buộc dùng cho điểm cuối khóa | Mục 4.7, 4.8 |
-| P3-D4 | Sau khi nộp | Hiển thị câu trả lời đã chọn, đáp án đúng, đúng/sai, giải thích. Chưa xáo trộn câu hỏi/lựa chọn | Mục 4.7 |
-| P3-D5 | Xác nhận hoàn thành tài liệu | Không bắt buộc đã mở/đọc nội dung; sinh viên chủ động bấm xác nhận | Mục 4.3.2 |
-| P3-D6 | Học liệu thêm sau enrollment | Vẫn hiển thị và xác nhận được với sinh viên cũ nhưng **không** làm tăng mẫu số tiến độ của enrollment có trước; enrollment mới tính bình thường. Schema: **`enrollments.progress_scope_link_id`** (phương án P3 – mốc id). Enrollment mới **bắt buộc** có mốc (server gán trong transaction; không xác định được → không tạo enrollment); NULL không phải trạng thái nghiệp vụ hợp lệ (chốt S5.4b-4) | Mục 4.3.2, 4.6 |
-| P3-D7 | Thời điểm xét cấp chứng chỉ | Tự động sau mỗi bài `official` được nộp và mỗi lần xác nhận hoàn thành học liệu; trong transaction, chống cấp trùng | Mục 4.8 |
-| P3-D8 | Chứng chỉ | Trang HTML in/lưu PDF từ trình duyệt; **không** cài package PDF; `file_path` NULL; mã `EDUAI-YYYY-XXXXXXXX`: UNIQUE toàn bộ mã **và** phần đuôi 8 ký tự (A–Z, 0–9) UNIQUE toàn bảng kể cả khác năm; trùng → sinh lại, số lần thử có giới hạn, không bỏ qua UNIQUE (chốt S5.4b-4); chứng chỉ `revoked` không được hiển thị như còn hiệu lực | Mục 4.8 |
-| P3-D9 | Admin tìm chứng chỉ | Theo mã và lọc theo khóa học | Mục 4.8.1 |
-| P3-D10 | Video | Sprint cuối (P0.3-4), sau các chức năng cốt lõi | Mục 4.9, 9 |
-| P3-D11 | Thứ tự triển khai | P0.3-1 (bài làm) → P0.3-2 (tiến độ tài liệu) → P0.3-3 (hoàn thành + chứng chỉ) → P0.3-4 (video) | Mục 9 |
-| P3-D12 | Snapshot bài nộp (S5.4b-6) | `submission_answers` + `question_content_snapshot`, `choices_snapshot` (JSON A–D `{key, text}`), `explanation_snapshot`, `question_position`; `submissions` + `question_count_snapshot`, `correct_count` – tất cả **NOT NULL**. UNIQUE(`submission_id`, `question_id`) và UNIQUE(`submission_id`, `question_position`); kiểm tra liên dòng (số dòng, số câu đúng, điểm, vị trí liên tục, snapshot đầy đủ) do backend thực hiện trong transaction (chốt S5.4b-7). Xem lại bài cũ không phụ thuộc `questions` hiện tại. Không đổi chính sách: không sửa quiz/câu hỏi sau khi approved | Mục 4.7 |
-| P3-D13 | Sequence nộp bài và retry (S5.4b-6) | Kiểm tra định dạng → tra token theo người gọi → nhánh retry dựa **hoàn toàn trên dữ liệu đã lưu** (không kiểm tra lại quiz/enrollment hiện tại, không tính lại `attempt_type`/điểm) → 200 hoặc 409; request đầu tiên: kiểm tra ngữ cảnh, transaction khóa `enrollments`, 201; đồng thời: UNIQUE, rollback, SELECT mới | Mục 4.7 |
-| P3-D14 | Cấp chứng chỉ và đối soát (S5.4b-6) | `CertificateIssuer::evaluate(Enrollment)` idempotent, transaction riêng; không outbox/queue/pending; lệnh Artisan `certificates:reconcile`; nhánh retry 200 gọi lại service; nộp bài và xác nhận học liệu khóa `enrollments` trước | Mục 4.8 |
-| P3-D15 | `progress_scope_link_id` NOT NULL (S5.4b-6) | Chuyển NOT NULL trong migration P0.3-2 sau backfill; guard chạy trước DDL; sửa `EnrollmentFactory` và test cùng lát cắt; kiểm thử MySQL 8.4 + SQLite | Mục 4.3.2 |
-| P3-D16 | FK ghép của `submissions` (S5.4b-9) | Thêm **UNIQUE(`id`, `user_id`)** vào `enrollments` (migration **M0** riêng, chạy trước M1) để FK ghép `submissions(enrollment_id, user_id) → enrollments(id, user_id)` có khóa đích khớp đúng; không thêm `course_id` vào `submissions` | Mục 2, 4.7, 9 |
-| P3-D17 | `submissions.enrollment_id` (S5.4b-9) | **NOT NULL** ở P0.3-1 cho cả `official` và `practice`; bỏ CHECK `enrollment_id IS NOT NULL OR attempt_type = 'practice'`; chưa hỗ trợ `practice` không gắn enrollment (quiz cá nhân – P0.2c, quyết định schema riêng) | Mục 4.7 |
-| P3-D18 | Thứ tự idempotency (S5.4b-9) | Bước 1 chỉ kiểm tra token và định dạng cơ bản; tra token **trước** mọi kiểm tra quiz/câu hỏi. Replay: không kiểm tra quiz hiện tại, chuẩn hóa theo snapshot; ID trùng/ngoài snapshot/khác đáp án → 409; tương đương → 200, không ghi. Request mới: ID trùng/ngoài quiz → 422 | Mục 4.7 |
-| P3-D19 | Race (S5.4b-9) | Trong transaction: khóa `enrollments` → **tra lại token** (đọc có khóa) → đã có thì replay, chưa có thì chấm và INSERT. Giữ UNIQUE và bắt `UniqueConstraintViolationException` bên ngoài transaction → SELECT mới → 200/409; không dựa riêng vào khóa dòng | Mục 4.7 |
-| P3-D20 | Các điểm còn lại P0.3-1 (S5.4b-9) | `time_spent_seconds` 0–86.400 (gồm hai giới hạn); thứ tự câu hỏi theo `questions.id` tăng dần; vẫn làm quiz khi khóa học đã gỡ công bố (nếu đã đăng ký); P0.3-1 **chưa** gọi `CertificateIssuer` (tích hợp ở P0.3-3); script race MySQL đặt **ngoài repository** như RC1–RC9; FK `enrollment_id` ghi rõ `ON DELETE NO ACTION` (≡ restrict) | Mục 4.7, 6 |
-| P3-D21 | API P0.3-1 (S5.4b-9) | Lấy đề, nộp bài, lịch sử, kết quả/xem lại – contract ở mục 4.7.1 | Mục 4.7.1 |
-| P3-UI | Giao diện | Trang làm bài theo Stitch `luy_n_t_p_quiz_ai_ch_m_i_m_t_ng` (biến thể sidebar); **ẩn** thành phần không có dữ liệu thật (đồng hồ đếm ngược, AI Hint, AI Insight, tài liệu tham chiếu tự sinh, gắn cờ, độ khó/chuyên đề); điểm thang 0–100. Trang kết quả, lịch sử, tiến độ, chứng chỉ (sinh viên) và quản trị chứng chỉ chưa có Stitch → dựng theo design tokens/component hiện có, không đổi design system | – |
+| # | Nội dung | Quyết định | Thể hiện trong thiết kế | Triển khai (02/12/2026) |
+|---|---|---|---|---|
+| P3-D1 | Bảng `submissions` | **Sửa trực tiếp** bảng hiện có; migration có guard "dừng nếu bảng có dữ liệu", không tự xóa/chuyển dữ liệu. Đã kiểm tra chỉ đọc 28/11/2026: `submissions` = 0 dòng trên cả `eduai_lms` và `eduai_lms_test` | Mục 2, 9 | Đã triển khai – migration `2026_11_29_000002` (guard bảng rỗng) |
+| P3-D2 | Vòng đời bài làm | **Nộp một lần**, không có trạng thái "đang làm". Thêm `submissions.client_attempt_token` CHAR(36) với **UNIQUE(`user_id`, `client_attempt_token`)** (chốt 28/11/2026 – S5.4b-4; phạm vi token độc lập theo người dùng): cùng user + token + quiz + nội dung (đã chuẩn hóa) → trả bài nộp cũ (200), không tạo dòng mới; cùng user + token nhưng khác quiz hoặc khác nội dung → 409 xung đột idempotency, không lộ dữ liệu bài nộp | Mục 4.7 | Đã triển khai – `QuizSubmissionService`, UNIQUE(`user_id`, `client_attempt_token`); PHPUnit |
+| P3-D3 | Số lần làm | Không giới hạn số lần làm `official`, không thời gian chờ; điểm cao nhất của từng quiz bắt buộc dùng cho điểm cuối khóa | Mục 4.7, 4.8 | Đã triển khai – `CourseCompletionEvaluator` lấy điểm `official` cao nhất |
+| P3-D4 | Sau khi nộp | Hiển thị câu trả lời đã chọn, đáp án đúng, đúng/sai, giải thích. Chưa xáo trộn câu hỏi/lựa chọn | Mục 4.7 | Đã triển khai – kết quả ngay sau khi nộp (`StudentSubmissionResultResource`, `QuizResultView`) |
+| P3-D5 | Xác nhận hoàn thành tài liệu | Không bắt buộc đã mở/đọc nội dung; sinh viên chủ động bấm xác nhận | Mục 4.3.2 | Đã triển khai – `MaterialCompletionService` (`7950068`) |
+| P3-D6 | Học liệu thêm sau enrollment | Vẫn hiển thị và xác nhận được với sinh viên cũ nhưng **không** làm tăng mẫu số tiến độ của enrollment có trước; enrollment mới tính bình thường. Schema: **`enrollments.progress_scope_link_id`** (phương án P3 – mốc id). Enrollment mới **bắt buộc** có mốc (server gán trong transaction; không xác định được → không tạo enrollment); NULL không phải trạng thái nghiệp vụ hợp lệ (chốt S5.4b-4) | Mục 4.3.2, 4.6 | Đã triển khai – migration `2026_11_29_000004`, `EnrollmentProgressCalculator` |
+| P3-D7 | Thời điểm xét cấp chứng chỉ | Tự động sau mỗi bài `official` được nộp và mỗi lần xác nhận hoàn thành học liệu; trong transaction, chống cấp trùng | Mục 4.8 | Đã triển khai – hook `DB::afterCommit` sau bài `official` và sau xác nhận học liệu; xét cấp trong transaction riêng (`7950068`) |
+| P3-D8 | Chứng chỉ | Trang HTML in/lưu PDF từ trình duyệt; **không** cài package PDF; `file_path` NULL; mã `EDUAI-YYYY-XXXXXXXX`: UNIQUE toàn bộ mã **và** phần đuôi 8 ký tự (A–Z, 0–9) UNIQUE toàn bảng kể cả khác năm; trùng → sinh lại, số lần thử có giới hạn, không bỏ qua UNIQUE (chốt S5.4b-4); chứng chỉ `revoked` không được hiển thị như còn hiệu lực | Mục 4.8 | Đã triển khai – `CertificateCodeGenerator`, 3 CHECK mã, trang HTML in bằng trình duyệt |
+| P3-D9 | Admin tìm chứng chỉ | Theo mã và lọc theo khóa học | Mục 4.8.1 | **Chưa triển khai** (chưa có chức năng admin cho chứng chỉ) |
+| P3-D10 | Video | Sprint cuối (P0.3-4), sau các chức năng cốt lõi | Mục 4.9, 9 | **Chưa triển khai** (P0.3-4) |
+| P3-D11 | Thứ tự triển khai | P0.3-1 (bài làm) → P0.3-2 (tiến độ tài liệu) → P0.3-3 (hoàn thành + chứng chỉ) → P0.3-4 (video) | Mục 9 | P0.3-1 → P0.3-3 đã xong; **P0.3-4 còn lại** |
+| P3-D12 | Snapshot bài nộp (S5.4b-6) | `submission_answers` + `question_content_snapshot`, `choices_snapshot` (JSON A–D `{key, text}`), `explanation_snapshot`, `question_position`; `submissions` + `question_count_snapshot`, `correct_count` – tất cả **NOT NULL**. UNIQUE(`submission_id`, `question_id`) và UNIQUE(`submission_id`, `question_position`); kiểm tra liên dòng (số dòng, số câu đúng, điểm, vị trí liên tục, snapshot đầy đủ) do backend thực hiện trong transaction (chốt S5.4b-7). Xem lại bài cũ không phụ thuộc `questions` hiện tại. Không đổi chính sách: không sửa quiz/câu hỏi sau khi approved | Mục 4.7 | Đã triển khai – migration `2026_11_29_000003` (snapshot NOT NULL, 2 UNIQUE) |
+| P3-D13 | Sequence nộp bài và retry (S5.4b-6) | Kiểm tra định dạng → tra token theo người gọi → nhánh retry dựa **hoàn toàn trên dữ liệu đã lưu** (không kiểm tra lại quiz/enrollment hiện tại, không tính lại `attempt_type`/điểm) → 200 hoặc 409; request đầu tiên: kiểm tra ngữ cảnh, transaction khóa `enrollments`, 201; đồng thời: UNIQUE, rollback, SELECT mới | Mục 4.7 | Đã triển khai – `QuizSubmissionService`; PHPUnit `StudentQuizSubmissionApiTest` |
+| P3-D14 | Cấp chứng chỉ và đối soát (S5.4b-6) | `CertificateIssuer::evaluate(Enrollment)` idempotent, transaction riêng; không outbox/queue/pending; lệnh Artisan `certificates:reconcile`; nhánh retry 200 gọi lại service; nộp bài và xác nhận học liệu khóa `enrollments` trước | Mục 4.8 | Đã triển khai với tên khác: `CourseCompletionEvaluator::evaluate()` + `CertificateIssuer::issue()`/`issueSafely()`; `certificates:reconcile` |
+| P3-D15 | `progress_scope_link_id` NOT NULL (S5.4b-6) | Chuyển NOT NULL trong migration P0.3-2 sau backfill; guard chạy trước DDL; sửa `EnrollmentFactory` và test cùng lát cắt; kiểm thử MySQL 8.4 + SQLite | Mục 4.3.2 | Đã triển khai – migration `2026_11_29_000004` (backfill có guard, rồi NOT NULL) |
+| P3-D16 | FK ghép của `submissions` (S5.4b-9) | Thêm **UNIQUE(`id`, `user_id`)** vào `enrollments` (migration **M0** riêng, chạy trước M1) để FK ghép `submissions(enrollment_id, user_id) → enrollments(id, user_id)` có khóa đích khớp đúng; không thêm `course_id` vào `submissions` | Mục 2, 4.7, 9 | Đã triển khai – migration `2026_11_29_000001` |
+| P3-D17 | `submissions.enrollment_id` (S5.4b-9) | **NOT NULL** ở P0.3-1 cho cả `official` và `practice`; bỏ CHECK `enrollment_id IS NOT NULL OR attempt_type = 'practice'`; chưa hỗ trợ `practice` không gắn enrollment (quiz cá nhân – P0.2c, quyết định schema riêng) | Mục 4.7 | Đã triển khai – migration `2026_11_29_000002` |
+| P3-D18 | Thứ tự idempotency (S5.4b-9) | Bước 1 chỉ kiểm tra token và định dạng cơ bản; tra token **trước** mọi kiểm tra quiz/câu hỏi. Replay: không kiểm tra quiz hiện tại, chuẩn hóa theo snapshot; ID trùng/ngoài snapshot/khác đáp án → 409; tương đương → 200, không ghi. Request mới: ID trùng/ngoài quiz → 422 | Mục 4.7 | Đã triển khai – `QuizSubmissionService`; PHPUnit |
+| P3-D19 | Race (S5.4b-9) | Trong transaction: khóa `enrollments` → **tra lại token** (đọc có khóa) → đã có thì replay, chưa có thì chấm và INSERT. Giữ UNIQUE và bắt `UniqueConstraintViolationException` bên ngoài transaction → SELECT mới → 200/409; không dựa riêng vào khóa dòng | Mục 4.7 | Đã triển khai – khóa `enrollments` + bắt UNIQUE bên ngoài transaction; race trên MySQL chưa xác minh lại trong đợt 02/12 |
+| P3-D20 | Các điểm còn lại P0.3-1 (S5.4b-9) | `time_spent_seconds` 0–86.400 (gồm hai giới hạn); thứ tự câu hỏi theo `questions.id` tăng dần; vẫn làm quiz khi khóa học đã gỡ công bố (nếu đã đăng ký); P0.3-1 **chưa** gọi `CertificateIssuer` (tích hợp ở P0.3-3); script race MySQL đặt **ngoài repository** như RC1–RC9; FK `enrollment_id` ghi rõ `ON DELETE NO ACTION` (≡ restrict) | Mục 4.7, 6 | Đã triển khai; ý "P0.3-1 chưa gọi `CertificateIssuer`" đã được thay bởi P0.3-3B (hook sau bài `official`) |
+| P3-D21 | API P0.3-1 (S5.4b-9) | Lấy đề, nộp bài, lịch sử, kết quả/xem lại – contract ở mục 4.7.1 | Mục 4.7.1 | **Một phần** – có lấy đề và nộp bài; **chưa có** lịch sử và xem lại (mục 4.7.1) |
+| P3-UI | Giao diện | Trang làm bài theo Stitch `luy_n_t_p_quiz_ai_ch_m_i_m_t_ng` (biến thể sidebar); **ẩn** thành phần không có dữ liệu thật (đồng hồ đếm ngược, AI Hint, AI Insight, tài liệu tham chiếu tự sinh, gắn cờ, độ khó/chuyên đề); điểm thang 0–100. Trang kết quả, lịch sử, tiến độ, chứng chỉ (sinh viên) và quản trị chứng chỉ chưa có Stitch → dựng theo design tokens/component hiện có, không đổi design system | – | **Một phần** – trang làm bài, kết quả, tiến độ, chứng chỉ sinh viên đã có; quản trị chứng chỉ chưa có |
 
 ## 2. Trạng thái từng bảng (24 bảng nghiệp vụ)
 
-| # | Bảng | Database `eduai_lms` (22/11, sau P0.2a) | Giai đoạn | Thay đổi |
+**Trạng thái P0.3 (02/12/2026)** – tách ba phạm vi; bảng tổng ở dưới giữ cột "Database `eduai_lms`" theo lần đọc cuối
+22/11/2026 (chưa xác minh lại):
+
+| Bảng / thay đổi | Mã nguồn (migration) | `eduai_lms_test` (quan sát 02/12) | `eduai_lms` |
+|---|---|---|---|
+| `enrollments` + UNIQUE(`id`, `user_id`) (M0) | `2026_11_29_000001` | Đã chạy | Chưa xác minh |
+| `submissions` sửa (M1) | `2026_11_29_000002` | Đã chạy | Chưa xác minh |
+| `submission_answers` (M2) | `2026_11_29_000003` | Đã chạy | Chưa xác minh |
+| `enrollments.progress_scope_link_id` | `2026_11_29_000004` | Đã chạy (NOT NULL) | Chưa xác minh |
+| `enrollment_document_progress` | `2026_11_29_000005` | Đã chạy | Chưa xác minh |
+| `certificates` | `2026_12_01_000001` | Đã chạy (batch 21) | Chưa xác minh |
+| `certificate_status_histories` | `2026_12_01_000002` | Đã chạy (batch 22) | Chưa xác minh |
+| `documents` – cột video (P0.3-4) | **Chưa có migration** | – | – |
+| `video_watch_sessions`, `video_watch_heartbeats` (P0.3-4) | **Chưa có migration** | – | – |
+
+| # | Bảng | Database `eduai_lms` (đọc lần cuối 22/11, sau P0.2a – chưa xác minh lại) | Giai đoạn | Thay đổi |
 |---|---|---|---|---|
 | 1 | users | Có, 2 dòng | – | Không đổi |
 | 2 | documents | Có, 0 dòng – **đã sửa P0.2a** | **P0.2a đã chạy** (+ **P0.3-4 sửa**) | P0.2a: `scope`, `material_type`, `deleted_at`, FK `user_id` cascade → restrict. P0.3-4: cột video, file metadata → nullable |
@@ -344,6 +366,12 @@ OR enrollments.enrolled_at < course_documents.retired_at
 - Học liệu ngừng sử dụng không được dùng làm nguồn cho quiz AI mới.
 
 ### 4.3.2 Tỷ lệ hoàn thành học liệu khi có học liệu ngừng sử dụng (C1 – đã duyệt, triển khai P0.3)
+> **Đã triển khai (02/12/2026):** `App\Services\Courses\EnrollmentProgressCalculator` (commit `b349f30`; xác nhận hoàn
+> thành học liệu `MaterialCompletionService` + trạng thái từng học liệu ở commit `7950068`). Đúng công thức dưới đây:
+> phạm vi `id ≤ progress_scope_link_id`, quy tắc ngừng sử dụng, tài liệu scope `course` chưa xóa mềm,
+> `percent = floor(N / D × 100)`, D = 0 → null; tính theo lô một truy vấn. C1 hiện **không lọc `material_type`**
+> (chưa có học liệu video – mục 4.9).
+
 Quy tắc đã duyệt: học liệu ngừng sử dụng **không tính vào mẫu số**; sinh viên cũ vẫn truy cập; không xóa lịch sử tiến
 độ; **không làm giảm** tỷ lệ đã ghi nhận, không làm mất trạng thái hoàn thành.
 
@@ -621,6 +649,11 @@ cùng cách làm với các FK trên cột nằm trong CHECK của P0.2a (mục 
   câu – lấy từ **snapshot** – cho cả `official` và `practice`. Chưa xáo trộn câu hỏi/lựa chọn.
 
 ### 4.7.1 API làm quiz khóa học – P0.3-1 (P3-D21, chốt S5.4b-9)
+> **Trạng thái triển khai (02/12/2026, theo `backend/routes/api.php`):** **Lấy đề** `GET …/{quiz}` – có; **Nộp bài**
+> `POST …/{quiz}/submissions` (`throttle:30,1`) – có. **Lịch sử** `GET …/{quiz}/submissions` và **Kết quả / xem lại**
+> `GET …/{quiz}/submissions/{submission}` – **CHƯA TRIỂN KHAI** (không có route). Hiện sinh viên chỉ xem kết quả ngay
+> trong phản hồi nộp bài. Bảng dưới là contract thiết kế.
+
 Mọi route: `auth:sanctum` + `role:student`, tiền tố `/api/student/courses/{course}/quizzes/{quiz}`, id chỉ nhận số
 (`whereNumber`). Không nhận `user_id`, `enrollment_id`, `attempt_type`, `score`, `is_correct` từ client. Lỗi nghiệp vụ
 theo quy ước hiện có `{message, code}`; validation 422 `{message, errors}`; 404 không tiết lộ nguyên nhân.
@@ -641,6 +674,24 @@ mỗi phần tử `answers` lấy từ snapshot, sắp theo `position`). **Khôn
 bài cũ khi quiz đã bị gỡ liên kết hay khóa học đã gỡ công bố.
 
 ### 4.8 Điều kiện hoàn thành và chứng chỉ (P0.3)
+> **Đã triển khai (02/12/2026, commit `7950068` / `55a10a5`):**
+> - `App\Services\Courses\CourseCompletionEvaluator::evaluate(Enrollment)` – chỉ đọc, trả `CompletionEvaluation`
+>   (`eligible`, lý do, `final_score`, `learning_material_percent`, quiz bắt buộc còn thiếu). Quy tắc điểm (trung bình
+>   điểm `official` cao nhất của từng quiz bắt buộc, half-up 2 chữ số bằng số nguyên) và tỷ lệ học liệu (C1) khớp mục
+>   này.
+> - `App\Services\Certificates\CertificateIssuer::issue(int $enrollmentId)` (transaction riêng: khóa `enrollments`, kiểm
+>   tra `in_progress`, gọi evaluator, tạo `certificates` + `certificate_status_histories` `issue`, đặt `completed`);
+>   `issueSafely(int)` (bắt mọi lỗi, chỉ ghi log an toàn qua `logFailure()` – `enrollment_id`, lớp exception, SQLSTATE).
+>   Sinh lại mã khi trùng UNIQUE mã/đuôi **tối đa 5 lần**. Tên trong thiết kế bên dưới (`CertificateIssuer::evaluate`)
+>   là tên cũ.
+> - Hook `DB::afterCommit(issueSafely)` sau bài nộp `official` (`QuizSubmissionService`) và sau xác nhận hoàn thành học
+>   liệu (`MaterialCompletionService`); lệnh `certificates:reconcile` (`--chunk`).
+> - API sinh viên `GET /api/student/certificates`, `GET /api/student/certificates/{id}` (`CertificatePolicy`; của người
+>   khác → 404); trang HTML in bằng trình duyệt.
+> - **Ngưỡng `video_watch_threshold_percent` chưa được áp dụng** vì video tracking chưa triển khai (mục 4.9).
+> - Kiểm chứng: PHPUnit SQLite; MySQL `eduai_lms_test` (migration, 6 CHECK – mục 8.1); demo UI thật cấp chứng chỉ
+>   (P0.3-3D-C3, 02/12/2026).
+
 `course_completion_requirements` (một bộ cho mỗi khóa học):
 | Cột | Ý nghĩa | Miền giá trị |
 |---|---|---|
@@ -700,7 +751,12 @@ bài cũ khi quiz đã bị gỡ liên kết hay khóa học đã gỡ công b�
 - **Thu hồi:** chứng chỉ `revoked` không được hiển thị như chứng chỉ còn hiệu lực (không hiện trang in được như bình
   thường; chỉ chủ sở hữu thấy trạng thái đã thu hồi).
 
-### 4.8.1 Thu hồi / khôi phục chứng chỉ – phạm vi dữ liệu của admin (C3 – đã duyệt, triển khai P0.3)
+### 4.8.1 Thu hồi / khôi phục chứng chỉ – phạm vi dữ liệu của admin (C3 – đã duyệt; **CHƯA TRIỂN KHAI**)
+> **Trạng thái (02/12/2026): CHƯA TRIỂN KHAI.** Chưa có API hay giao diện admin cho chứng chỉ (tìm, thu hồi, khôi phục).
+> Schema đã sẵn sàng (`certificates.status`/`revoked_at`, `certificate_status_histories` với CHECK lý do bắt buộc cho
+> `revoke`/`restore`) và phía sinh viên đã ẩn nội dung in được của chứng chỉ `revoked`, nhưng có schema **không** có
+> nghĩa là đã có chức năng. Nội dung dưới đây là thiết kế đã duyệt.
+
 - Chỉ admin; **bắt buộc lý do** cho cả thu hồi và khôi phục; ghi `certificate_status_histories` (append-only) trong
   cùng transaction với việc cập nhật **cùng bản ghi** `certificates` (`status`, `revoked_at`); giữ mã chứng chỉ.
 - **Không xóa** chứng chỉ (không có API xóa; FK restrict; không soft delete).
@@ -733,7 +789,30 @@ metadata → nullable, CHECK theo `material_type`/`video_source`, và chốt c�
 phát tối đa, thời hạn phiên, cách lấy `duration_seconds` của YouTube). Trong P0.2 backend chỉ nhận
 `material_type = 'document'`.
 
-## 5. Tích hợp AI tạo quiz (F8) – thiết kế, chưa triển khai
+## 5. Tích hợp AI tạo quiz (F8) – ĐÃ TRIỂN KHAI (P0.2c, commit `b349f30`)
+
+### 5.0 Implementation thực tế (đọc từ source 02/12/2026)
+| Hạng mục | Thực tế |
+|---|---|
+| Thành phần | `App\Services\Ai\OpenAiQuizGenerator` (gọi API), `GeneratedQuizValidator` (kiểm tra đầu ra), `CourseQuizGenerationService` (luồng tạo, duyệt, từ chối); `AdminCourseAiQuizController`; `AiGenerationException`; frontend `AiQuizGeneratorPanel.vue`, `adminAiQuizService.js` |
+| API | `GET/POST /api/admin/courses/{course}/ai-quizzes`, `GET …/{quiz}`, `POST …/{quiz}/approve`, `POST …/{quiz}/reject` (lý do bắt buộc); role `admin` |
+| Đầu vào | `document_id` + `question_count` 5–20; học liệu phải đã trích xuất có văn bản; nội dung chuẩn hóa khoảng trắng, cắt **30.000 ký tự** |
+| Gọi provider | Laravel HTTP Client, giao thức OpenAI Chat Completions, **structured output `json_schema` (strict)**; base URL, model, key, timeout từ `config/services.php` (biến `OPENAI_*`) |
+| Timeout | `OPENAI_TIMEOUT`; mặc định trong code **90 giây**, tối thiểu 10 giây; `connectTimeout(10)`; `set_time_limit(timeout + 30)`; frontend đặt timeout riêng 150 giây cho request tạo quiz |
+| Rate limit | Route tạo: **`throttle:10,1`** |
+| Lỗi | `ai_not_configured` (503), `ai_timeout` (504), `ai_provider_error` (502 – HTTP lỗi từ provider), `ai_invalid_output` (502 – bị từ chối, bị cắt, JSON sai, sai quy tắc 4.5); không lưu gì khi lỗi; không retry |
+| Lưu | Một transaction: `quizzes` (`scope = course`, `generated_by_ai`, `ai_model`, `generated_at`, `review_status = pending`) + `questions`. **Không tự gắn** vào `course_quizzes` – admin gắn quiz đã duyệt bằng API quiz khóa học (`CourseQuizService::attach`) |
+| Kiểm thử | 13 test API (`AiQuizGenerationApiTest`, `Http::fake()`); một lần gọi Gemini thật thành công trên `eduai_lms_test` (quiz 79, 5 câu, khoảng 3,5 giây, 30/11/2026); các lần thử trước gặp 401/429/404/503 và đều trả lỗi an toàn |
+
+**Điểm khác thiết kế dự kiến (bảng dưới) – chưa tìm thấy quyết định phê duyệt chính thức, cần chủ dự án xác nhận:**
+| Thiết kế dự kiến | Implementation |
+|---|---|
+| Timeout AI 60 giây | Theo `OPENAI_TIMEOUT`, mặc định 90 giây |
+| Rate limit 5 yêu cầu/phút (R6) | `throttle:10,1` |
+| Lỗi `ai_unavailable` / `ai_invalid_response` | `ai_provider_error` / `ai_invalid_output` |
+| Lưu kèm `course_quizzes` (`is_required = false`) | Không tự gắn; gắn bằng API riêng sau khi duyệt |
+
+### 5.0.1 Thiết kế dự kiến ban đầu (giữ để đối chiếu)
 
 | Hạng mục | Thiết kế |
 |---|---|
@@ -749,8 +828,15 @@ phát tối đa, thời hạn phiên, cách lấy `duration_seconds` của YouTu
 | Log | Không ghi API key, nội dung tài liệu, prompt hay phản hồi AI; chỉ ghi loại lỗi và id khóa học/tài liệu |
 | Test | Luôn dùng `Http::fake()`; không gọi OpenAI thật trong test |
 
-### 5.1 Điều kiện bắt buộc kiểm tra trước khi triển khai P0.2c (R9, D2)
-**P0.2c chưa được phép triển khai.** Request tạo quiz có thể kéo dài tới 60 giây chờ AI. Mọi giới hạn thời gian trên
+### 5.1 Điều kiện thời gian chạy AI (R9, D2) – P0.2c ĐÃ TRIỂN KHAI, còn rủi ro chưa xác minh
+> **Trạng thái 02/12/2026:** P0.2c đã triển khai (`b349f30`). Biện pháp đang có: `set_time_limit(timeout + 30)` trong
+> request tạo quiz, timeout provider cấu hình được, timeout riêng ở frontend (150 giây), lỗi timeout/provider trả mã
+> an toàn. **Chưa xác minh:** chưa có bằng chứng đã đo `max_execution_time` hiệu lực của PHP Web SAPI (hạng mục 1–2
+> bên dưới); chưa xác định web server dùng khi triển khai thật (hạng mục 3–4); không khẳng định cấu hình production hay
+> khả năng chịu tải của provider. Thử nghiệm thực tế dùng PHP built-in server (`php -S`). Nội dung dưới đây là ghi nhận
+> trước triển khai (20/11/2026), giữ để đối chiếu.
+
+Ghi nhận trước triển khai: Request tạo quiz có thể kéo dài tới 60 giây chờ AI. Mọi giới hạn thời gian trên
 đường đi của request phải **lớn hơn** 60 giây cộng thời gian xử lý; nếu không, request bị cắt giữa chừng dù AI vẫn trả
 kết quả. Chưa sửa gì – chỉ ghi nhận. Không sửa `php.ini`, Laragon hay cấu hình hệ thống.
 
@@ -834,7 +920,7 @@ chức năng xóa tài khoản ngoài phạm vi.
 | course_status_histories | `from_status IS NULL OR from_status <> to_status`; lý do bắt buộc khi gỡ công bố |
 | (P0.3) submissions, submission_answers, enrollment_document_progress, documents (video), certificate_status_histories | Như ERD |
 | (P0.3-1) submissions, submission_answers | `submissions`: `score BETWEEN 0 AND 100`; `question_count_snapshot BETWEEN 5 AND 20`; `correct_count <= question_count_snapshot`; `time_spent_seconds BETWEEN 0 AND 86400` (CHECK `enrollment_id IS NOT NULL OR attempt_type = 'practice'` đã **bỏ** – `enrollment_id` NOT NULL, P3-D17). `submission_answers`: `JSON_TYPE(choices_snapshot) = 'ARRAY' AND JSON_LENGTH(choices_snapshot) = 4`; `correct_answer_snapshot COLLATE utf8mb4_bin IN ('A','B','C','D')`; `selected_answer IS NULL OR selected_answer COLLATE utf8mb4_bin IN ('A','B','C','D')`; `question_position BETWEEN 1 AND 20` – dự kiến, kiểm chứng trên MySQL 8.4 khi viết migration. Điều kiện liên dòng (số dòng = `question_count_snapshot`, số dòng đúng = `correct_count`, điểm, `question_position` liên tục 1…N, snapshot đầy đủ) **không** dùng CHECK – backend kiểm tra trong transaction (mục 4.7). UNIQUE(`submission_id`, `question_id`), UNIQUE(`submission_id`, `question_position`) là chỉ mục UNIQUE, không phải CHECK |
-| (P0.3-3) certificates | `certificate_code_suffix COLLATE utf8mb4_bin REGEXP '^[A-Z0-9]{8}$'`; `certificate_code COLLATE utf8mb4_bin REGEXP '^EDUAI-[0-9]{4}-[A-Z0-9]{8}$'`; `RIGHT(certificate_code, 8) COLLATE utf8mb4_bin = certificate_code_suffix` – dự kiến, phải kiểm chứng trên MySQL 8.4 khi viết migration (REGEXP trong CHECK, collation) |
+| (P0.3-3) certificates | `certificate_code_suffix COLLATE utf8mb4_bin REGEXP '^[A-Z0-9]{8}$'`; `certificate_code COLLATE utf8mb4_bin REGEXP '^EDUAI-[0-9]{4}-[A-Z0-9]{8}$'`; `RIGHT(certificate_code, 8) COLLATE utf8mb4_bin = certificate_code_suffix` (tên: `chk_certificates_code_suffix_format`, `chk_certificates_code_format`, `chk_certificates_code_suffix_match`). `certificate_status_histories`: `chk_certificate_status_histories_changed` (`from_status IS NULL OR from_status <> to_status`), `chk_certificate_status_histories_issue` (`issue` ⇒ `from_status` NULL và `to_status = 'issued'`), `chk_certificate_status_histories_reason` (`revoke`/`restore` ⇒ lý do không rỗng). **Đã kiểm chứng trên MySQL 8.4.3 `eduai_lms_test` (P0.3-3D-C1, 02/12/2026): 6 CHECK `ENFORCED`, 19/19 trường hợp đúng** (INSERT sai bị từ chối với lỗi 3819 đúng tên ràng buộc, INSERT hợp lệ được chấp nhận, mọi INSERT trong transaction đã rollback). Mã có ký tự xuống dòng ở cuối lọt qua `REGEXP` (`$` của ICU) nhưng bị `chk_certificates_code_suffix_match` chặn |
 
 Enum được ràng buộc bằng kiểu `ENUM` của MySQL. Mọi CHECK đều có kiểm tra tương đương ở backend (Form Request /
 service) – CHECK là lớp bảo vệ cuối, không thay validation.
@@ -853,11 +939,19 @@ cần một test MySQL chứng minh giá trị sai bị từ chối (mục 8.3).
 
 ### 8.3 Database kiểm thử MySQL (F12)
 `eduai_lms_test` (utf8mb4 / `utf8mb4_unicode_ci`) – đã tạo 20/11/2026 và tạo lại 22/11/2026 theo phê duyệt; chỉ
-chứa dữ liệu thử `@example.com`, không sao chép dữ liệu từ `eduai_lms`. Trạng thái hiện tại: 23 migration, 24 bảng,
-16 CHECK, 0 dòng dữ liệu. Script kiểm chứng đặt database đích cho riêng tiến trình (không sửa `.env`) và kiểm tra
+chứa dữ liệu thử `@example.com`, không sao chép dữ liệu từ `eduai_lms`. Trạng thái **quan sát ngày 02/12/2026**
+(P0.3-3D, không kiểm tra lại khi cập nhật tài liệu): **30 migration** (2 migration chứng chỉ ở batch 21, 22), **28 bảng**,
+có **dữ liệu demo** (khóa học 164, tài khoản sinh viên/admin thử, bài nộp, chứng chỉ #2 của enrollment 33). Trước đó
+(22/11/2026): 23 migration, 24 bảng, 16 CHECK, 0 dòng. Dùng làm database cho kiểm thử tích hợp và demo; backend chạy với
+biến môi trường ép `DB_DATABASE=eduai_lms_test`. Script kiểm chứng đặt database đích cho riêng tiến trình (không sửa `.env`) và kiểm tra
 `SELECT DATABASE()` trước mỗi lệnh migrate/rollback. Không chạy integration test MySQL trên `eduai_lms`.
 
 ## 9. Hoãn sang P0.3 trở đi (không thuộc 9 migration P0.2a)
+> **Trạng thái 02/12/2026:** **P0.3-1, P0.3-2, P0.3-3 đã hoàn thành** (migration + implementation: `5f28a62`,
+> `b349f30`, `7950068`, `55a10a5`), trừ các phần ghi rõ chưa có: API lịch sử/xem lại bài làm (mục 4.7.1) và thu
+> hồi/khôi phục chứng chỉ (mục 4.8.1). **P0.3-4 (video) còn lại** – chưa có migration. Mảng cá nhân hóa/AI (mục tiêu,
+> cảnh báo, gợi ý, trò chuyện) **chưa triển khai**. Các bảng thiết kế dưới đây giữ để đối chiếu.
+
 Thứ tự triển khai đã chốt (P3-D11):
 
 | Sprint | Schema | Chức năng |
@@ -871,7 +965,7 @@ Ngoài P0.3-1 → P0.3-4 (mảng cá nhân hóa/AI, giai đoạn chốt riêng):
 `learning_goals`, `ai_recommendations`, `ai_conversations`, `ai_messages`. Quiz cá nhân (`practice`, `enrollment_id`
 NULL) phụ thuộc P0.2c (AI tạo quiz) và **chưa được hỗ trợ** bởi schema P0.3-1 (`enrollment_id` NOT NULL – P3-D17).
 
-**Thứ tự migration P0.3-1 (chốt S5.4b-9; chưa tạo):**
+**Thứ tự migration P0.3-1 (chốt S5.4b-9; đã tạo: `2026_11_29_000001` → `000003`):**
 
 | # | Migration | Nội dung | Guard / rollback |
 |---|---|---|---|
@@ -883,32 +977,46 @@ Rollback theo thứ tự ngược M2 → M1 → M0. Trước khi chạy: xác nh
 trên `eduai_lms_test` và kiểm chứng MySQL (CHECK, FK ghép, UNIQUE, rollback) trước; chạy trên `eduai_lms` chỉ khi được
 duyệt riêng, sau khi sao lưu.
 
-## 10. Khác biệt hiện tại giữa ERD v2.2 và database thật
-Sau P0.2a (22/11/2026), toàn bộ phần `[P0.2a]` / `<<… P0.2a>>` **khớp** database thật (mục 3.1). Khác biệt còn lại
-đều thuộc giai đoạn sau:
-1. FK cascade `submissions.quiz_id`, `submissions.user_id` vẫn đang hoạt động (bảng rỗng, chưa có API nộp bài) – phải
-   đổi sang restrict trước khi mở chức năng làm bài (P0.3).
-2. `submissions.score` DOUBLE, `time_spent_seconds` INT có dấu, chưa có `enrollment_id`, `attempt_type`,
-   `client_attempt_token`, timestamps (P0.3-1).
-3. Cột video của `documents` và file metadata nullable (P0.3-4).
-4. Toàn bộ bảng P0.3+ (`submission_answers`, `enrollment_document_progress`, `video_watch_*`, `certificates`,
-   `certificate_status_histories`, `study_activities`, `learning_alerts`) và các sửa đổi `learning_goals`, `ai_*`
-   chưa tồn tại.
-5. Ứng dụng chưa dùng schema mới: chưa có model/policy/API khóa học; model `Document` chưa dùng soft delete và API
-   tài liệu cá nhân chưa lọc `scope` (P0.2b).
-6. `enrollments.progress_scope_link_id` chưa tồn tại (P0.3-2, P3-D6).
+## 10. Khác biệt hiện tại giữa ERD v2.2 và database/mã nguồn (02/12/2026)
+- **Mã nguồn so với ERD:** phần P0.2a, P0.3-1, P0.3-2, P0.3-3 đã có migration (mục 2). Khác biệt còn lại thuộc giai
+  đoạn sau:
+  1. Cột video của `documents` và file metadata nullable; `video_watch_sessions`, `video_watch_heartbeats` (P0.3-4) –
+     chưa có migration.
+  2. `study_activities`, `learning_alerts` chưa tồn tại; `learning_goals`, `ai_recommendations`, `ai_conversations`,
+     `ai_messages`, `study_plans` vẫn ở dạng cũ (FK cascade; model rỗng).
+  3. Nhãn trong `plantuml_export.puml` đã cập nhật cho các bảng P0.3 đã có migration; **chưa đối chiếu chi tiết từng
+     cột** của ERD với migration P0.3 (cần audit riêng).
+- **`eduai_lms_test`:** quan sát 02/12/2026 khớp 30 migration của mã nguồn (mục 8.3).
+- **`eduai_lms`:** chưa xác minh sau 22/11/2026 (khi đó khớp phần P0.2a – mục 3.1). Không khẳng định đã chạy migration
+  P0.3; các khác biệt cũ của database này (FK cascade `submissions`, thiếu bảng P0.3, thiếu `progress_scope_link_id`)
+  có thể vẫn còn.
 
 ## 11. Điểm còn để ngỏ
 Các điểm của các lần review trước đã được chốt (mục 1.3, 1.4). Còn lại:
 
 | # | Nội dung | Khi nào cần chốt |
 |---|---|---|
-| 1 | Xác minh 5 hạng mục timeout ở mục 5.1; nếu không bảo đảm 60 giây → chọn phương án thay thế | Trước P0.2c |
+| 1 | ~~Xác minh 5 hạng mục timeout ở mục 5.1 trước P0.2c~~ – **đã vượt qua bằng triển khai (`b349f30`)**: `set_time_limit`, timeout cấu hình được, timeout riêng ở frontend. **Còn rủi ro:** chưa đo `max_execution_time` của Web SAPI, chưa xác định web server triển khai thật (mục 5.1) | Trước khi triển khai thật |
 | 2 | ~~Thêm học liệu mới sau khi khóa học đã có enrollment làm tăng mẫu số~~ – **đã chốt 28/11/2026 (P3-D6)**: không thuộc mẫu số của enrollment có trước; `enrollments.progress_scope_link_id` (mục 4.3.2) | Đã chốt |
 | 3 | ~~Cách admin tìm chứng chỉ cần thu hồi~~ – **đã chốt 28/11/2026 (P3-D9)**: theo mã và lọc theo khóa học (mục 4.8.1) | Đã chốt |
 | 4 | Phiên bản khóa học (versioning) để đổi chương trình sau khi đã có người học | Tương lai, chưa thuộc kế hoạch |
+| 5 | Các điểm AI khác thiết kế (timeout 90 giây, `throttle:10,1`, mã lỗi, không tự gắn quiz – mục 5.0) chưa có quyết định duyệt chính thức | Chủ dự án xác nhận |
 
-## 12. Kiểm tra tính nhất quán (20/11/2026)
+## 12. Kiểm tra tính nhất quán (20/11/2026; trạng thái test cập nhật 02/12/2026)
+**Test hiện có (02/12/2026, file trong `backend/tests`)** cho các quy tắc P0.3 ở bảng dưới – PHPUnit SQLite trừ khi ghi
+khác; danh sách theo tên file, không phải bảng ánh xạ đầy đủ từng ca:
+- Không tạo bài nộp trùng, retry, `attempt_type` do backend xác định (P3-D2, P3-D13, R7): `Feature/Student/StudentQuizSubmissionApiTest`,
+  `Feature/Quizzes/SubmissionModelsTest`; schema: `Feature/Database/SubmissionsMigrationTest`, `SubmissionAnswersMigrationTest`,
+  `EnrollmentIdUserIdUniqueMigrationTest`.
+- Học liệu thêm sau enrollment, C1 (P3-D6, C1): `Feature/Database/EnrollmentProgressMigrationTest`,
+  `Feature/Student/EnrollmentProgressCalculatorTest`, `StudentMaterialCompletionApiTest`, `StudentCourseMaterialCompletionStatusTest`.
+- Không cấp chứng chỉ trùng, điều kiện hoàn thành (P3-D7, 4.8): `Feature/Certificates/CertificateIssuerTest`,
+  `CertificateIssuanceHookTest`, `CertificateSchemaTest`, `ReconcileCertificatesCommandTest`,
+  `Feature/Courses/CourseCompletionEvaluatorTest`; CHECK chứng chỉ trên MySQL: P0.3-3D-C1 (mục 8.1). **Chưa có** kiểm
+  thử đồng thời trên MySQL cho cấp chứng chỉ (hai bài nộp cuối cùng đồng thời).
+- Chứng chỉ của người khác → 404, admin → 403: `Feature/Student/StudentCertificateApiTest`.
+- Admin thu hồi không thấy điểm (C3): **chưa có test** vì chức năng chưa triển khai (mục 4.8.1).
+
 | Quy tắc | Bảo đảm ở database | Bảo đảm ở backend | Kiểm thử cần có |
 |---|---|---|---|
 | `question_count` = số dòng `questions` | CHECK 5–20 (không đếm được bảng khác) | Ghi cùng transaction; không có API sửa câu hỏi; kiểm tra lại khi duyệt, đặt bắt buộc, công bố (4.5) | Ca lệch số câu bị từ chối |
