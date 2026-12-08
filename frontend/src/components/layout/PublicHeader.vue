@@ -22,7 +22,7 @@ watch(
 <template>
   <!-- Header Layout B (thiết kế "Trang chủ trước đăng nhập" / "Đăng nhập & Đăng ký") -->
   <header
-    class="fixed inset-x-0 top-0 z-50 bg-surface-container-lowest/90 shadow-header backdrop-blur-xl"
+    class="fixed inset-x-0 top-0 z-50 border-b border-outline-variant/30 bg-surface-container-lowest/95 shadow-header backdrop-blur-xl"
   >
     <div
       class="mx-auto flex h-20 max-w-7xl items-center justify-between gap-space-md px-4 sm:px-6 lg:px-8"

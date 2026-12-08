@@ -8,7 +8,7 @@ import { landingPreview } from '@/mocks/landingPreview'
 </script>
 
 <template>
-  <section class="relative w-full overflow-hidden bg-background py-space-2xl md:py-32">
+  <section class="relative w-full overflow-hidden py-space-2xl md:py-32">
     <div
       class="pointer-events-none absolute -top-24 left-1/2 h-[360px] w-[720px] -translate-x-1/2 rounded-full bg-secondary/10 opacity-70 blur-3xl"
     />

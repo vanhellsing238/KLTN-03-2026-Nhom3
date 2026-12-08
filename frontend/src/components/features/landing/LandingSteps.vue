@@ -26,7 +26,7 @@ const steps = [
 </script>
 
 <template>
-  <section id="quy-trinh" class="w-full scroll-mt-24 bg-background py-space-2xl">
+  <section id="quy-trinh" class="w-full scroll-mt-24 py-space-2xl">
     <div class="mx-auto flex max-w-7xl flex-col gap-space-xl px-margin-mobile md:px-margin">
       <div class="mx-auto flex max-w-2xl flex-col gap-space-xs text-center">
         <span

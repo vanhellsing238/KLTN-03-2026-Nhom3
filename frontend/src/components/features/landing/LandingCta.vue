@@ -6,7 +6,7 @@ const highlights = ['Dành riêng cho sinh viên tự học', 'Nội dung AI đ�
 </script>
 
 <template>
-  <section class="w-full bg-background py-space-xl pb-space-2xl">
+  <section class="w-full py-space-xl pb-space-2xl">
     <div class="mx-auto max-w-7xl px-margin-mobile md:px-margin">
       <div
         class="relative flex flex-col items-center gap-space-lg overflow-hidden rounded-3xl bg-gradient-to-r from-primary via-primary-container to-primary p-space-lg text-center shadow-xl sm:p-space-xl md:p-space-2xl"

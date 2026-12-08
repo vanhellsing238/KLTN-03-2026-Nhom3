@@ -9,3 +9,6 @@ PROJECT_SCOPE.md
 
 # Tài liệu Markdown chỉ giữ trên máy, không đưa lên Git
 *.md
+
+# taste skill working folder
+.taste-skill/

@@ -29,7 +29,9 @@ function submitSearch() {
 
 <template>
   <!-- Header Layout A (thiết kế "Tổng quan trợ lý học tập AI") -->
-  <header class="fixed inset-x-0 top-0 z-50 h-16 bg-surface/90 shadow-header backdrop-blur-xl">
+  <header
+    class="fixed inset-x-0 top-0 z-50 h-16 border-b border-outline-variant/30 bg-surface-container-lowest/95 shadow-header backdrop-blur-xl"
+  >
     <div
       class="flex h-16 w-full items-center justify-between gap-space-md px-margin-mobile md:px-margin-tablet lg:px-margin"
     >

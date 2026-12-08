@@ -26,7 +26,7 @@ const principles = [
 </script>
 
 <template>
-  <section id="ve-de-tai" class="w-full scroll-mt-24 bg-background py-space-2xl">
+  <section id="ve-de-tai" class="w-full scroll-mt-24 py-space-2xl">
     <div class="mx-auto max-w-7xl px-margin-mobile md:px-margin">
       <div
         class="relative overflow-hidden rounded-3xl bg-primary p-space-lg text-on-primary shadow-2xl sm:p-space-xl md:p-space-2xl"

@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 
+import AppBackdrop from '@/components/layout/AppBackdrop.vue'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import AppSidebar from '@/components/layout/AppSidebar.vue'
 import MobileNavDrawer from '@/components/layout/MobileNavDrawer.vue'
@@ -10,7 +11,8 @@ const isNavOpen = ref(false)
 
 <template>
   <!-- Layout A: khu vực sau đăng nhập – header cố định 64px, sidebar 256px từ breakpoint lg -->
-  <div class="min-h-screen bg-surface">
+  <div class="relative isolate min-h-screen bg-surface">
+    <AppBackdrop />
     <a
       href="#main-content"
       class="sr-only z-[100] rounded-lg bg-secondary px-space-md py-space-sm text-on-secondary focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
