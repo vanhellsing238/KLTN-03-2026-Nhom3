@@ -1,4 +1,4 @@
-// BACKEND GIẢ LẬP CHỈ DÙNG CHO KIỂM THỬ GIAO DIỆN S1–S4, S11 (Thống kê & Mục tiêu), S12 (Lộ trình AI), S13 (Quiz AI cá nhân) (kể cả Tổng quan) và S5.4d (làm/nộp quiz) – không dùng database,
+// BACKEND GIẢ LẬP CHỈ DÙNG CHO KIỂM THỬ GIAO DIỆN S1–S4, S11 (Thống kê & Mục tiêu), S12 (Lộ trình AI), S13 (Quiz AI cá nhân), S14 (Môn học của tôi) (kể cả Tổng quan) và S5.4d (làm/nộp quiz) – không dùng database,
 // không phải code production. S5.4d mô phỏng StudentQuizController, StudentQuizSubmissionController, SubmitQuizRequest,
 // QuizSubmissionService (tra token → replay 200 / 409 → 404 / 422 → 201) và QuizGrader.
 // P2-3 (S6) mô phỏng EnrollmentProgressCalculator (công thức C1 + mốc progress_scope_link_id), khối `progress` của
@@ -27,6 +27,7 @@ let chatConversations, nextChatConversationId, nextChatMessageId, chatStats
 let goals, nextGoalId
 let studyPlans, nextStudyPlanId
 let personalSources, personalQuizzes, nextPersonalQuizId
+let mySubjects, nextSubjectId
 const iso = (minutesAgo) => new Date(Date.now() - minutesAgo * 60000).toISOString()
 
 function reset() {
@@ -192,6 +193,16 @@ function reset() {
   ]
   nextPersonalQuizId = 9100
   Object.assign(control, { personalQuizList: 'normal', personalQuizListDelayMs: 0, personalQuizSources: 'normal', personalQuizDetail: 'normal', personalQuizGenerateQueue: [], personalQuizGenerateDelayMs: 0, personalQuizRemaining: 10, maxPersonalQuizzes: 30, personalSubmitQueue: [], personalHistory: 'normal' })
+  // MÔN-HỌC-1 (S14) – /api/student/subjects (StudentSubjectController + SubjectService). Môn 6001 của người khác (→ 404);
+  // 6002 của sinh viên thử còn 2 tài liệu (xóa → 409 subject_in_use); 6003 không có tài liệu. subjectWriteQueue: chế độ
+  // cho từng lần ghi (vd { status: 500 }).
+  mySubjects = [
+    { id: 6001, user_id: 99, name: 'Môn của người khác', description: null, documents_count: 0, created_at: iso(600) },
+    { id: 6002, user_id: student.id, name: 'Cơ sở dữ liệu', description: 'Học kỳ 1 – nhóm tài liệu SQL', documents_count: 2, created_at: iso(3000) },
+    { id: 6003, user_id: student.id, name: 'Giải tích', description: null, documents_count: 0, created_at: iso(1500) },
+  ]
+  nextSubjectId = 6100
+  Object.assign(control, { subjectsList: 'normal', subjectsDelayMs: 0, subjectWriteQueue: [] })
   log = []
 }
 
@@ -757,6 +768,56 @@ createServer(async (req, res) => {
       if (Object.keys(errors).length) return send(res, 422, { message: Object.values(errors)[0][0], errors })
       for (const key of ['goal', 'start_date', 'end_date', 'status']) if (key in body) owned[key] = key === 'goal' ? body.goal.trim() : body[key]
       return send(res, 200, { data: goalResource(owned) })
+    }
+    return send(res, 405, { message: 'Method not allowed' })
+  }
+  // ---- MÔN-HỌC-1 (S14): /api/student/subjects[/{id}] – role:student; của người khác → 404 ----
+  const subjectMatch = url.pathname.match(/^\/api\/student\/subjects(?:\/(\d+))?$/)
+  if (subjectMatch) {
+    if (user.role !== 'student') return send(res, 403, { message: 'Bạn không có quyền truy cập chức năng này.', code: 'forbidden' })
+    const id = subjectMatch[1] ? Number(subjectMatch[1]) : null
+    const mineSubjects = () => mySubjects.filter((x) => x.user_id === student.id)
+    const subjectResource = (x) => ({ id: x.id, name: x.name, description: x.description, documents_count: x.documents_count, created_at: x.created_at, updated_at: x.updated_at ?? x.created_at })
+    if (id === null && req.method === 'GET') {
+      await sleep(control.subjectsDelayMs)
+      if (override(res, control.subjectsList)) return
+      const list = control.subjectsList === 'empty' ? [] : mineSubjects().sort((a, b) => a.name.localeCompare(b.name, 'vi') || a.id - b.id)
+      return send(res, 200, { data: list.map(subjectResource) })
+    }
+    if (!req.headers['x-xsrf-token']) return send(res, 419, { message: 'CSRF token mismatch.' })
+    if (override(res, control.subjectWriteQueue.shift())) return
+    const body = raw ? JSON.parse(raw) : {}
+    const invalid = (field, message) => send(res, 422, { message, errors: { [field]: [message] } })
+    const owned = id !== null ? mineSubjects().find((x) => x.id === id) : null
+    const checkName = (name, self) => {
+      const trimmed = String(name ?? '').trim().replace(/\s+/g, ' ')
+      if (!trimmed) return [null, 'Vui lòng nhập tên môn học.']
+      if (trimmed.length > 100) return [null, 'Tên môn học không được vượt quá 100 ký tự.']
+      if (mineSubjects().some((x) => x !== self && x.name.toLowerCase() === trimmed.toLowerCase())) return [null, 'Bạn đã có môn học với tên này.']
+      return [trimmed, null]
+    }
+    if (id === null && req.method === 'POST') {
+      const [name, error] = checkName(body.name, null)
+      if (error) return invalid('name', error)
+      const subject = { id: nextSubjectId++, user_id: student.id, name, description: String(body.description ?? '').trim() || null, documents_count: 0, created_at: new Date().toISOString() }
+      mySubjects.push(subject)
+      return send(res, 201, { data: subjectResource(subject) })
+    }
+    if (id !== null && (req.method === 'PATCH' || req.method === 'DELETE')) {
+      if (!owned) return send(res, 404, { message: 'Không tìm thấy môn học.' })
+      if (req.method === 'DELETE') {
+        if (owned.documents_count > 0) return send(res, 409, { message: 'Môn học còn tài liệu. Hãy xóa hoặc chuyển các tài liệu sang môn khác trước khi xóa môn.', code: 'subject_in_use' })
+        mySubjects = mySubjects.filter((x) => x !== owned)
+        return send(res, 204)
+      }
+      if ('name' in body) {
+        const [name, error] = checkName(body.name, owned)
+        if (error) return invalid('name', error)
+        owned.name = name
+      }
+      if ('description' in body) owned.description = String(body.description ?? '').trim() || null
+      owned.updated_at = new Date().toISOString()
+      return send(res, 200, { data: subjectResource(owned) })
     }
     return send(res, 405, { message: 'Method not allowed' })
   }
