@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\Admin\AdminCourseAiQuizController;
 use App\Http\Controllers\Api\Admin\AdminCourseController;
 use App\Http\Controllers\Api\Admin\AdminCourseMaterialController;
 use App\Http\Controllers\Api\Admin\AdminCourseQuizController;
+use App\Http\Controllers\Api\CourseCoverController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DocumentController;
 use App\Http\Controllers\Api\DocumentExtractionController;
@@ -45,6 +46,10 @@ Route::prefix('auth')->name('auth.')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     });
 });
+
+// COURSE-COVER – ảnh bìa khóa học, công khai (dùng trong thẻ <img>); khóa học đã xóa mềm hoặc chưa có ảnh → 404
+Route::get('/course-covers/{course}', CourseCoverController::class)->whereNumber('course')
+    ->middleware('throttle:240,1')->name('course-covers.show');
 
 // Tài liệu học tập cá nhân của sinh viên đang đăng nhập (quyền sở hữu kiểm tra trong DocumentController).
 // Chỉ vai trò student: học liệu khóa học của quản trị viên sẽ có API quản trị riêng.
@@ -167,6 +172,9 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->name('admin.
         Route::get('/{course}', 'show')->whereNumber('course')->name('show');
         Route::patch('/{course}', 'update')->whereNumber('course')->name('update');
         Route::delete('/{course}', 'destroy')->whereNumber('course')->name('destroy');
+        // COURSE-COVER – ảnh bìa (multipart image; JPG/PNG/WebP ≤ 2 MB)
+        Route::post('/{course}/cover', 'updateCover')->whereNumber('course')->middleware('throttle:20,1')->name('cover.update');
+        Route::delete('/{course}/cover', 'destroyCover')->whereNumber('course')->name('cover.destroy');
         Route::put('/{course}/completion-requirements', 'updateCompletionRequirements')
             ->whereNumber('course')->name('completion-requirements');
         Route::post('/{course}/publish', 'publish')->whereNumber('course')->name('publish');

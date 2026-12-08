@@ -24,6 +24,8 @@ class StudentCourseResource extends JsonResource
             'description' => $this->description,
             'subject' => $this->subject,
             'level' => $this->level,
+            // COURSE-COVER: URL ảnh bìa (null → giao diện vẽ hình minh họa); không bao giờ trả cover_image_path
+            'cover_url' => $this->coverUrl(),
             // Khóa học đã gỡ công bố vẫn hiện trong "khóa học của tôi" nhưng không nhận đăng ký mới
             'is_published' => $this->isPublished(),
             'published_at' => $this->published_at?->toIso8601String(),

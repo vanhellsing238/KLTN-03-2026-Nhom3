@@ -8,11 +8,13 @@ use App\Http\Requests\Admin\Courses\ListCoursesRequest;
 use App\Http\Requests\Admin\Courses\StoreCourseRequest;
 use App\Http\Requests\Admin\Courses\UnpublishCourseRequest;
 use App\Http\Requests\Admin\Courses\UpdateCompletionRequirementsRequest;
+use App\Http\Requests\Admin\Courses\UpdateCourseCoverRequest;
 use App\Http\Requests\Admin\Courses\UpdateCourseRequest;
 use App\Http\Resources\Admin\AdminCourseResource;
 use App\Http\Resources\Admin\CourseStatusHistoryResource;
 use App\Http\Resources\CourseCompletionRequirementResource;
 use App\Models\Course;
+use App\Services\Courses\CourseCoverService;
 use App\Services\Courses\CourseLifecycleService;
 use App\Services\Courses\CoursePublicationChecker;
 use Illuminate\Http\JsonResponse;
@@ -87,6 +89,28 @@ class AdminCourseController extends Controller
         Gate::authorize('update', $found);
 
         return $this->detail($this->courses->update($found, $request->validated()));
+    }
+
+    /**
+     * POST /api/admin/courses/{course}/cover – multipart { image } (COURSE-COVER). Được cả khi đã công bố/có enrollment.
+     */
+    public function updateCover(UpdateCourseCoverRequest $request, string $course, CourseCoverService $covers): AdminCourseResource
+    {
+        $found = $this->findCourse($course);
+        Gate::authorize('update', $found);
+
+        return $this->detail($covers->replace($found, $request->file('image')));
+    }
+
+    /**
+     * DELETE /api/admin/courses/{course}/cover – bỏ ảnh bìa (giao diện dùng hình minh họa tự sinh).
+     */
+    public function destroyCover(string $course, CourseCoverService $covers): AdminCourseResource
+    {
+        $found = $this->findCourse($course);
+        Gate::authorize('update', $found);
+
+        return $this->detail($covers->remove($found));
     }
 
     /**

@@ -38,6 +38,8 @@ class AdminCourseResource extends JsonResource
             'description' => $this->description,
             'subject' => $this->subject,
             'level' => $this->level,
+            // COURSE-COVER: URL ảnh bìa (null → giao diện vẽ hình minh họa); không bao giờ trả cover_image_path
+            'cover_url' => $this->coverUrl(),
             'status' => $this->status->value,
             'published_at' => $this->published_at?->toIso8601String(),
             'created_by' => $this->whenLoaded('creator', fn () => [
