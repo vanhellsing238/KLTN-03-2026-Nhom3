@@ -38,6 +38,7 @@ class DocumentResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'subject' => $this->subject,
+            'subject_id' => $this->subject_id,
             'original_name' => $this->original_name,
             'mime_type' => $this->mime_type,
             'file_type' => $this->fileType(),

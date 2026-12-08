@@ -51,6 +51,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Môn học cá nhân ("Môn học của tôi", MÔN-HỌC-1).
+     */
+    public function subjects(): HasMany
+    {
+        return $this->hasMany(Subject::class);
+    }
+
+    /**
      * Quan hệ với kế hoạch học tập.
      */
     public function studyPlans(): HasMany

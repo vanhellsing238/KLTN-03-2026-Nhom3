@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Documents;
 
 use App\Models\Document;
+use App\Models\Subject;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
@@ -52,7 +53,9 @@ class StoreDocumentRequest extends FormRequest
                 },
             ],
             'title' => ['nullable', 'string', 'max:255'],
-            'subject' => ['required', 'string', 'max:100'],
+            // MÔN-HỌC-1: chọn môn có sẵn (subject_id) hoặc gõ tên (tìm môn trùng tên, chưa có thì tạo mới)
+            'subject_id' => ['nullable', 'integer', 'min:1'],
+            'subject' => ['required_without:subject_id', 'nullable', 'string', 'max:'.Subject::NAME_MAX_LENGTH],
         ];
     }
 
@@ -68,7 +71,9 @@ class StoreDocumentRequest extends FormRequest
             'file.mimetypes' => 'Tệp .txt phải có nội dung văn bản, không phải tệp nhị phân.',
             'title.string' => 'Tên tài liệu không hợp lệ.',
             'title.max' => 'Tên tài liệu không được vượt quá 255 ký tự.',
-            'subject.required' => 'Vui lòng nhập môn học.',
+            'subject.required_without' => 'Vui lòng nhập môn học.',
+            'subject_id.integer' => 'Môn học không hợp lệ.',
+            'subject_id.min' => 'Môn học không hợp lệ.',
             'subject.string' => 'Môn học không hợp lệ.',
             'subject.max' => 'Tên môn học không được vượt quá 100 ký tự.',
         ];

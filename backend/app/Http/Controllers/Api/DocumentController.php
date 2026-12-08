@@ -10,6 +10,7 @@ use App\Http\Resources\DocumentResource;
 use App\Models\Document;
 use App\Services\Documents\DocumentProcessingState;
 use App\Services\Documents\DocumentStatusResolver;
+use App\Services\Subjects\SubjectService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -70,12 +71,20 @@ class DocumentController extends Controller
     /**
      * POST /api/documents – tải tài liệu lên disk private.
      */
-    public function store(StoreDocumentRequest $request): JsonResponse
+    public function store(StoreDocumentRequest $request, SubjectService $subjects): JsonResponse
     {
         $user = $request->user();
         $validated = $request->validated();
         $file = $request->file('file');
         $extension = strtolower($file->getClientOriginalExtension());
+
+        // Xác định môn trước khi lưu tệp: môn không hợp lệ → 422 mà không để lại tệp mồ côi
+        $subjectId = $validated['subject_id'] ?? null;
+        $subject = $subjects->resolveForDocument(
+            $user,
+            $subjectId === null ? null : (int) $subjectId,
+            $validated['subject'] ?? null,
+        );
 
         // Tên vật lý do server sinh ngẫu nhiên; không dùng tên file của người dùng
         $path = $file->storeAs(
@@ -89,16 +98,22 @@ class DocumentController extends Controller
         }
 
         try {
-            $document = DB::transaction(fn () => $user->documents()->create([
-                'title' => filled($validated['title'] ?? null)
-                    ? $validated['title']
-                    : pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME),
-                'subject' => $validated['subject'],
-                'file_path' => $path,
-                'original_name' => $file->getClientOriginalName(),
-                'mime_type' => Document::ALLOWED_TYPES[$extension],
-                'file_size' => $file->getSize(),
-            ]));
+            $document = DB::transaction(function () use ($user, $validated, $file, $subject, $path, $extension): Document {
+                $document = $user->documents()->make([
+                    'title' => filled($validated['title'] ?? null)
+                        ? $validated['title']
+                        : pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME),
+                    'subject' => $subject->name,
+                    'file_path' => $path,
+                    'original_name' => $file->getClientOriginalName(),
+                    'mime_type' => Document::ALLOWED_TYPES[$extension],
+                    'file_size' => $file->getSize(),
+                ]);
+                // subject_id không gán hàng loạt: luôn là môn đã kiểm tra thuộc người gọi
+                $document->forceFill(['subject_id' => $subject->id])->save();
+
+                return $document;
+            });
         } catch (Throwable $exception) {
             // Không để lại file mồ côi khi lưu thông tin vào database thất bại
             Storage::disk(Document::STORAGE_DISK)->delete($path);

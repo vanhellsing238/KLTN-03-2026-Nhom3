@@ -77,7 +77,7 @@ class Document extends Model
      * Các cột nhẹ dùng cho danh sách/chi tiết – KHÔNG gồm content, summary_text (có thể vài MB).
      */
     public const LIGHT_COLUMNS = [
-        'id', 'user_id', 'scope', 'material_type', 'title', 'subject', 'file_path', 'original_name', 'mime_type',
+        'id', 'user_id', 'scope', 'material_type', 'title', 'subject', 'subject_id', 'file_path', 'original_name', 'mime_type',
         'file_size', 'video_source', 'video_url', 'duration_seconds', 'created_at', 'updated_at', 'deleted_at',
     ];
 
@@ -88,6 +88,7 @@ class Document extends Model
             'material_type' => MaterialType::class,
             'file_size' => 'integer',
             'duration_seconds' => 'integer',
+            'subject_id' => 'integer',
         ];
     }
 
@@ -176,6 +177,15 @@ class Document extends Model
     /**
      * Người tải lên / chủ sở hữu: sinh viên với tài liệu cá nhân, admin với học liệu khóa học.
      */
+    /**
+     * Môn học cá nhân (MÔN-HỌC-1). Chỉ tài liệu cá nhân có; học liệu khóa học là NULL. Cột chữ `subject` là bản sao
+     * tên môn, được đồng bộ khi đổi tên môn.
+     */
+    public function subjectModel(): BelongsTo
+    {
+        return $this->belongsTo(Subject::class, 'subject_id');
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

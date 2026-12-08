@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\Student\StudentPersonalQuizController;
 use App\Http\Controllers\Api\Student\StudentQuizController;
 use App\Http\Controllers\Api\Student\StudentQuizSubmissionController;
 use App\Http\Controllers\Api\Student\StudentStudyPlanController;
+use App\Http\Controllers\Api\Student\StudentSubjectController;
 use App\Http\Controllers\Api\Student\StudentVideoWatchController;
 use Illuminate\Support\Facades\Route;
 
@@ -76,6 +77,15 @@ Route::middleware(['auth:sanctum', 'role:student'])->prefix('student')->name('st
             Route::post('/', 'store')->middleware('throttle:30,1')->name('store');
             Route::patch('/{goal}', 'update')->middleware('throttle:60,1')->name('update');
             Route::delete('/{goal}', 'destroy')->middleware('throttle:30,1')->name('destroy');
+        });
+
+    // MÔN-HỌC-1 – "Môn học của tôi": môn học cá nhân để nhóm tài liệu (dữ liệu riêng; không có API admin)
+    Route::prefix('subjects')->name('subjects.')->controller(StudentSubjectController::class)
+        ->whereNumber('subject')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->middleware('throttle:30,1')->name('store');
+            Route::patch('/{subject}', 'update')->middleware('throttle:60,1')->name('update');
+            Route::delete('/{subject}', 'destroy')->middleware('throttle:30,1')->name('destroy');
         });
 
     // ROADMAP-B – lộ trình học cá nhân hóa do AI tạo (dữ liệu riêng của sinh viên; không có API admin)
