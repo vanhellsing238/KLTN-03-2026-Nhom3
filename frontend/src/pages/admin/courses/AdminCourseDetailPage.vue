@@ -10,6 +10,7 @@ import EmptyState from '@/components/base/EmptyState.vue'
 import SkeletonBlock from '@/components/base/SkeletonBlock.vue'
 import CompletionRequirementsPanel from '@/components/features/admin-courses/CompletionRequirementsPanel.vue'
 import ConfirmActionDialog from '@/components/features/admin-courses/ConfirmActionDialog.vue'
+import CourseCoverPanel from '@/components/features/admin-courses/CourseCoverPanel.vue'
 import CourseMaterialsPanel from '@/components/features/admin-courses/CourseMaterialsPanel.vue'
 import CoursePublicationPanel from '@/components/features/admin-courses/CoursePublicationPanel.vue'
 import AiQuizGeneratorPanel from '@/components/features/admin-courses/AiQuizGeneratorPanel.vue'
@@ -224,6 +225,7 @@ async function confirmDelete() {
 
       <template v-if="activeTab === 'overview'">
         <CoursePublicationPanel :course="course" @updated="onPublicationUpdated" />
+        <CourseCoverPanel :course="course" @updated="refreshCourse" />
         <BaseCard class="flex flex-col gap-space-sm">
           <h2 class="font-headline-sm text-headline-sm text-on-surface">Mô tả khóa học</h2>
           <p

@@ -10,6 +10,8 @@ import http from './http'
  *   GET    /admin/courses/{id}  → 200 { data: Course + publication }
  *   PATCH  /admin/courses/{id}  { title?, subject?, description?, level? } → 200 { data: Course }
  *   DELETE /admin/courses/{id}  → 200 { message } | 422 course_has_enrollments
+ *   POST   /admin/courses/{id}/cover  multipart { image } (JPG/PNG/WebP ≤ 2 MB) → 200 { data: Course }
+ *   DELETE /admin/courses/{id}/cover  → 200 { data: Course } (cover_url null)
  *   PUT    /admin/courses/{id}/completion-requirements
  *          { min_final_score, required_learning_material_percent, video_watch_threshold_percent }
  *          → 201 (tạo mới) | 200 (cập nhật) { data: Requirement } | 422 course_structure_locked
@@ -54,6 +56,7 @@ function toCourse(raw) {
     description: raw.description ?? '',
     subject: raw.subject ?? '',
     level: raw.level ?? '',
+    coverUrl: typeof raw.cover_url === 'string' && raw.cover_url ? raw.cover_url : null,
     status: raw.status,
     publishedAt: raw.published_at ?? null,
     createdBy: raw.created_by
@@ -141,6 +144,23 @@ export async function createCourse(values) {
 export async function updateCourse(id, values) {
   await ensureCsrf()
   const { data: body } = await http.patch(coursePath(id), coursePayload(values))
+  return toCourse(body?.data)
+}
+
+/** Ảnh bìa (COURSE-COVER) – trả khóa học đã cập nhật (coverUrl mới). */
+export async function uploadCourseCover(id, file) {
+  await ensureCsrf()
+  const formData = new FormData()
+  formData.append('image', file)
+  const { data: body } = await http.post(coursePath(id, '/cover'), formData, {
+    timeout: 2 * 60 * 1000,
+  })
+  return toCourse(body?.data)
+}
+
+export async function removeCourseCover(id) {
+  await ensureCsrf()
+  const { data: body } = await http.delete(coursePath(id, '/cover'))
   return toCourse(body?.data)
 }
 

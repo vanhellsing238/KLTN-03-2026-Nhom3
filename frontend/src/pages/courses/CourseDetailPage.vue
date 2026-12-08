@@ -11,6 +11,7 @@ import SkeletonBlock from '@/components/base/SkeletonBlock.vue'
 import BaseTabs from '@/components/base/BaseTabs.vue'
 import StatusChip from '@/components/base/StatusChip.vue'
 import CertificateStatusNotice from '@/components/features/certificates/CertificateStatusNotice.vue'
+import CourseCover from '@/components/features/student-courses/CourseCover.vue'
 import EnrollButton from '@/components/features/student-courses/EnrollButton.vue'
 import EnrollmentProgress from '@/components/features/student-courses/EnrollmentProgress.vue'
 import StudentMaterialList from '@/components/features/student-courses/StudentMaterialList.vue'
@@ -189,6 +190,13 @@ function formatScore(value) {
     </BaseAlert>
 
     <template v-else-if="course">
+      <CourseCover
+        variant="banner"
+        class="rounded-xl shadow-sm"
+        :cover-url="course.coverUrl"
+        :subject="course.subject"
+        :title="course.title"
+      />
       <header
         class="flex flex-col gap-space-md rounded-xl bg-surface-container-lowest p-space-lg shadow-sm lg:flex-row lg:items-start lg:justify-between"
       >

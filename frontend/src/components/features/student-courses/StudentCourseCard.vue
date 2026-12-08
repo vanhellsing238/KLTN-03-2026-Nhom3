@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 
 import MaterialIcon from '@/components/base/MaterialIcon.vue'
 import StatusChip from '@/components/base/StatusChip.vue'
+import CourseCover from '@/components/features/student-courses/CourseCover.vue'
 import EnrollmentProgress from '@/components/features/student-courses/EnrollmentProgress.vue'
 import { enrollmentLabel } from '@/config/studentCourses'
 import { isViewableCertificate } from '@/services/studentCertificateService'
@@ -11,7 +12,8 @@ import { formatDateTime } from '@/utils/format'
 
 /**
  * Thẻ khóa học (Stitch "Danh mục khóa học": môn học • trình độ, tiêu đề, mô tả, nút hành động).
- * Chỉ hiển thị trường có trong StudentCourseResource – không có ảnh bìa, giảng viên, đánh giá, số bài/giờ.
+ * Chỉ hiển thị trường có trong StudentCourseResource – không có giảng viên, đánh giá, số bài/giờ. Ảnh bìa ở đầu thẻ
+ * (COURSE-COVER): ảnh admin tải lên, chưa có thì hình minh họa tự sinh theo môn học.
  * P2-3: khóa học đã đăng ký hiển thị tiến độ học liệu do backend tính (enrollment.progress) – danh mục, Khóa học của
  * tôi và Tổng quan dùng chung thẻ này nên cùng một số liệu.
  *
@@ -51,69 +53,75 @@ const certificateState = computed(() => {
 <template>
   <RouterLink
     :to="detailRoute"
-    class="group flex h-full flex-col gap-space-sm rounded-xl bg-surface-container-lowest p-space-md shadow-sm transition-shadow hover:shadow-tier-2 focus:ring-2 focus:ring-secondary/30 focus:outline-none"
+    class="group flex h-full flex-col overflow-hidden rounded-xl bg-surface-container-lowest shadow-sm transition-shadow hover:shadow-tier-2 focus:ring-2 focus:ring-secondary/30 focus:outline-none"
   >
-    <div class="flex items-start justify-between gap-space-sm">
-      <p class="min-w-0 font-label-sm text-label-sm break-words text-outline">
-        {{ course.subject }}<span v-if="course.level"> • {{ course.level }}</span>
-      </p>
-      <StatusChip :tone="status.tone" :icon="status.icon" class="shrink-0">
-        {{ status.label }}
+    <CourseCover :cover-url="course.coverUrl" :subject="course.subject" :title="course.title" />
+    <div class="flex flex-1 flex-col gap-space-sm p-space-md">
+      <div class="flex items-start justify-between gap-space-sm">
+        <p class="min-w-0 font-label-sm text-label-sm break-words text-outline">
+          {{ course.subject }}<span v-if="course.level"> • {{ course.level }}</span>
+        </p>
+        <StatusChip :tone="status.tone" :icon="status.icon" class="shrink-0">
+          {{ status.label }}
+        </StatusChip>
+      </div>
+      <h2 class="line-clamp-2 font-headline-sm text-headline-sm break-words text-on-surface">
+        {{ course.title }}
+      </h2>
+      <StatusChip v-if="stoppedEnrolling" tone="warning" icon="block" class="self-start">
+        Ngừng nhận đăng ký mới
       </StatusChip>
-    </div>
-    <h2 class="line-clamp-2 font-headline-sm text-headline-sm break-words text-on-surface">
-      {{ course.title }}
-    </h2>
-    <StatusChip v-if="stoppedEnrolling" tone="warning" icon="block" class="self-start">
-      Ngừng nhận đăng ký mới
-    </StatusChip>
-    <StatusChip
-      v-if="certificateState === 'issued'"
-      tone="success"
-      icon="workspace_premium"
-      class="self-start"
-      data-testid="card-certificate"
-    >
-      Đã cấp chứng chỉ
-    </StatusChip>
-    <StatusChip
-      v-else-if="certificateState === 'revoked'"
-      tone="danger"
-      icon="block"
-      class="self-start"
-      data-testid="card-certificate"
-    >
-      Chứng chỉ đã thu hồi
-    </StatusChip>
-    <p
-      v-if="course.description"
-      class="line-clamp-3 font-body-sm text-body-sm text-on-surface-variant"
-    >
-      {{ course.description }}
-    </p>
-    <EnrollmentProgress v-if="course.enrollment?.progress" :progress="course.enrollment.progress" />
-    <div
-      class="mt-auto flex flex-wrap items-center justify-between gap-space-sm pt-space-sm font-body-sm text-body-sm text-on-surface-variant"
-    >
-      <span v-if="showEnrollmentDetails && course.enrollment" class="flex flex-col gap-1">
-        <span class="inline-flex items-center gap-1">
-          <MaterialIcon name="how_to_reg" :size="16" />Đăng ký
-          {{ formatDateTime(course.enrollment.enrolledAt) }}
-        </span>
-        <span v-if="course.enrollment.completedAt" class="inline-flex items-center gap-1">
-          <MaterialIcon name="workspace_premium" :size="16" />Hoàn thành
-          {{ formatDateTime(course.enrollment.completedAt) }}
-        </span>
-      </span>
-      <span v-else-if="course.publishedAt" class="inline-flex items-center gap-1">
-        <MaterialIcon name="event_available" :size="16" />Công bố
-        {{ formatDateTime(course.publishedAt) }}
-      </span>
-      <span
-        class="ml-auto inline-flex items-center gap-1 font-label-md text-label-md text-secondary group-hover:underline"
+      <StatusChip
+        v-if="certificateState === 'issued'"
+        tone="success"
+        icon="workspace_premium"
+        class="self-start"
+        data-testid="card-certificate"
       >
-        {{ actionLabel }}<MaterialIcon name="arrow_forward" :size="16" />
-      </span>
+        Đã cấp chứng chỉ
+      </StatusChip>
+      <StatusChip
+        v-else-if="certificateState === 'revoked'"
+        tone="danger"
+        icon="block"
+        class="self-start"
+        data-testid="card-certificate"
+      >
+        Chứng chỉ đã thu hồi
+      </StatusChip>
+      <p
+        v-if="course.description"
+        class="line-clamp-3 font-body-sm text-body-sm text-on-surface-variant"
+      >
+        {{ course.description }}
+      </p>
+      <EnrollmentProgress
+        v-if="course.enrollment?.progress"
+        :progress="course.enrollment.progress"
+      />
+      <div
+        class="mt-auto flex flex-wrap items-center justify-between gap-space-sm pt-space-sm font-body-sm text-body-sm text-on-surface-variant"
+      >
+        <span v-if="showEnrollmentDetails && course.enrollment" class="flex flex-col gap-1">
+          <span class="inline-flex items-center gap-1">
+            <MaterialIcon name="how_to_reg" :size="16" />Đăng ký
+            {{ formatDateTime(course.enrollment.enrolledAt) }}
+          </span>
+          <span v-if="course.enrollment.completedAt" class="inline-flex items-center gap-1">
+            <MaterialIcon name="workspace_premium" :size="16" />Hoàn thành
+            {{ formatDateTime(course.enrollment.completedAt) }}
+          </span>
+        </span>
+        <span v-else-if="course.publishedAt" class="inline-flex items-center gap-1">
+          <MaterialIcon name="event_available" :size="16" />Công bố
+          {{ formatDateTime(course.publishedAt) }}
+        </span>
+        <span
+          class="ml-auto inline-flex items-center gap-1 font-label-md text-label-md text-secondary group-hover:underline"
+        >
+          {{ actionLabel }}<MaterialIcon name="arrow_forward" :size="16" />
+        </span>
+      </div>
     </div>
   </RouterLink>
 </template>

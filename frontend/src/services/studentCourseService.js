@@ -68,6 +68,7 @@ function toCourse(raw) {
     description: raw.description ?? '',
     subject: raw.subject ?? '',
     level: raw.level ?? '',
+    coverUrl: typeof raw.cover_url === 'string' && raw.cover_url ? raw.cover_url : null,
     isPublished: raw.is_published === true,
     publishedAt: raw.published_at ?? null,
     completionRequirement:

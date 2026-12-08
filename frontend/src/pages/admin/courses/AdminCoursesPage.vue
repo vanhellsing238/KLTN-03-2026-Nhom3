@@ -9,6 +9,7 @@ import EmptyState from '@/components/base/EmptyState.vue'
 import MaterialIcon from '@/components/base/MaterialIcon.vue'
 import SkeletonBlock from '@/components/base/SkeletonBlock.vue'
 import CourseStatusChip from '@/components/features/admin-courses/CourseStatusChip.vue'
+import CourseCover from '@/components/features/student-courses/CourseCover.vue'
 import { COURSE_STATUS_FILTERS } from '@/config/courseAdmin'
 import { listCourses } from '@/services/adminCourseService'
 import { normalizeCourseApiError } from '@/services/courseApiError'
@@ -200,33 +201,40 @@ function onSearch(event) {
       <li v-for="course in courses" :key="course.id">
         <RouterLink
           :to="{ name: 'admin-course-detail', params: { id: course.id } }"
-          class="flex h-full flex-col gap-space-sm rounded-xl bg-surface-container-lowest p-space-md shadow-sm transition-shadow hover:shadow-tier-2 focus:ring-2 focus:ring-secondary/30 focus:outline-none"
+          class="flex h-full flex-col overflow-hidden rounded-xl bg-surface-container-lowest shadow-sm transition-shadow hover:shadow-tier-2 focus:ring-2 focus:ring-secondary/30 focus:outline-none"
         >
-          <div class="flex items-start justify-between gap-space-sm">
-            <p class="font-label-sm text-label-sm text-outline">
-              {{ course.subject }}<span v-if="course.level"> • {{ course.level }}</span>
+          <CourseCover
+            :cover-url="course.coverUrl"
+            :subject="course.subject"
+            :title="course.title"
+          />
+          <div class="flex flex-1 flex-col gap-space-sm p-space-md">
+            <div class="flex items-start justify-between gap-space-sm">
+              <p class="font-label-sm text-label-sm text-outline">
+                {{ course.subject }}<span v-if="course.level"> • {{ course.level }}</span>
+              </p>
+              <CourseStatusChip :status="course.status" />
+            </div>
+            <h2 class="line-clamp-2 font-headline-sm text-headline-sm text-on-surface">
+              {{ course.title }}
+            </h2>
+            <p
+              v-if="course.description"
+              class="line-clamp-2 font-body-sm text-body-sm text-on-surface-variant"
+            >
+              {{ course.description }}
             </p>
-            <CourseStatusChip :status="course.status" />
-          </div>
-          <h2 class="line-clamp-2 font-headline-sm text-headline-sm text-on-surface">
-            {{ course.title }}
-          </h2>
-          <p
-            v-if="course.description"
-            class="line-clamp-2 font-body-sm text-body-sm text-on-surface-variant"
-          >
-            {{ course.description }}
-          </p>
-          <div
-            class="mt-auto flex flex-wrap items-center gap-x-space-md gap-y-1 pt-space-sm font-body-sm text-body-sm text-on-surface-variant"
-          >
-            <span class="inline-flex items-center gap-1">
-              <MaterialIcon name="group" :size="16" />{{ course.enrollmentsCount ?? 0 }} lượt đăng
-              ký
-            </span>
-            <span class="inline-flex items-center gap-1">
-              <MaterialIcon name="schedule" :size="16" />{{ formatDateTime(course.updatedAt) }}
-            </span>
+            <div
+              class="mt-auto flex flex-wrap items-center gap-x-space-md gap-y-1 pt-space-sm font-body-sm text-body-sm text-on-surface-variant"
+            >
+              <span class="inline-flex items-center gap-1">
+                <MaterialIcon name="group" :size="16" />{{ course.enrollmentsCount ?? 0 }} lượt đăng
+                ký
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <MaterialIcon name="schedule" :size="16" />{{ formatDateTime(course.updatedAt) }}
+              </span>
+            </div>
           </div>
         </RouterLink>
       </li>
