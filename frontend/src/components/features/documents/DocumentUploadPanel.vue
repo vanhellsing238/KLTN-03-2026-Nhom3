@@ -1,5 +1,5 @@
 <script setup>
-import { computed, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 
 import BaseAlert from '@/components/base/BaseAlert.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -10,6 +10,7 @@ import { focusFirstInvalidField, useFormValidation } from '@/composables/useForm
 import { DOCUMENT_ACCEPT, DOCUMENT_MAX_SIZE_MB } from '@/config/documentTypes'
 import { normalizeApiError } from '@/services/apiError'
 import { DOCUMENT_FIELD_MAP } from '@/services/documentService'
+import { listMySubjects } from '@/services/subjectService'
 import { useDocumentsStore } from '@/stores/documents'
 import {
   validateDocumentFile,
@@ -20,10 +21,28 @@ import { formatFileSize } from '@/utils/format'
 
 import DocumentFileIcon from './DocumentFileIcon.vue'
 
-defineProps({
+const props = defineProps({
   /** Môn học đã có trong tài liệu của sinh viên – gợi ý khi nhập */
   subjects: { type: Array, default: () => [] },
 })
+
+/**
+ * MÔN-HỌC-1: gợi ý lấy từ "Môn học của tôi" (kèm môn của tài liệu hiện có). Nhập đúng tên môn có sẵn → backend gắn
+ * tài liệu vào môn đó (không phân biệt hoa/thường); tên mới → backend tự tạo môn. Không tải được danh sách môn thì
+ * vẫn dùng gợi ý cũ.
+ */
+const mySubjectNames = ref([])
+const subjectOptions = computed(() => [...new Set([...mySubjectNames.value, ...props.subjects])])
+
+async function loadSubjects() {
+  try {
+    mySubjectNames.value = (await listMySubjects()).map((subject) => subject.name)
+  } catch {
+    mySubjectNames.value = []
+  }
+}
+
+onMounted(loadSubjects)
 
 const emit = defineEmits(['uploaded'])
 
@@ -100,6 +119,7 @@ async function handleSubmit() {
     selectedFile.value = null
     form.title = ''
     emit('uploaded', document)
+    loadSubjects()
   } catch (error) {
     const apiError = normalizeApiError(error, DOCUMENT_FIELD_MAP)
     const { file: fileMessage, ...otherErrors } = apiError.fieldErrors
@@ -265,8 +285,16 @@ async function handleSubmit() {
           @blur="touch('subject')"
         />
         <datalist id="document-subject-options">
-          <option v-for="subject in subjects" :key="subject" :value="subject" />
+          <option v-for="subject in subjectOptions" :key="subject" :value="subject" />
         </datalist>
+        <p class="font-body-sm text-[12px] leading-4 text-on-surface-variant">
+          Chọn môn có sẵn hoặc nhập tên môn mới (tự thêm vào
+          <RouterLink
+            :to="{ name: 'subjects' }"
+            class="font-semibold text-secondary hover:underline"
+            >Môn học của tôi</RouterLink
+          >).
+        </p>
         <BaseInput
           v-model="form.title"
           label="Tên tài liệu"

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, reactive, ref, useId, watch } from 'vue'
+import { computed, onMounted, reactive, ref, useId, watch } from 'vue'
 
 import BaseAlert from '@/components/base/BaseAlert.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -13,6 +13,7 @@ import {
   STUDY_PLAN_LIMITS,
   generateStudyPlan,
 } from '@/services/studyPlanService'
+import { listMySubjects } from '@/services/subjectService'
 
 import { LEVEL_OPTIONS } from './roadmapFormat'
 
@@ -27,6 +28,17 @@ const props = defineProps({
   remaining: { type: Number, default: null },
   dailyLimit: { type: Number, default: null },
   limitReached: { type: Boolean, default: false },
+})
+
+/** MÔN-HỌC-1: gợi ý môn từ "Môn học của tôi" (vẫn cho nhập chủ đề tự do); lỗi tải danh sách thì bỏ qua gợi ý. */
+const subjectListId = useId()
+const mySubjectNames = ref([])
+onMounted(async () => {
+  try {
+    mySubjectNames.value = (await listMySubjects()).map((subject) => subject.name)
+  } catch {
+    mySubjectNames.value = []
+  }
 })
 const emit = defineEmits(['generated', 'failed'])
 
@@ -200,10 +212,15 @@ async function submit() {
             required
             :maxlength="STUDY_PLAN_LIMITS.subjectMax"
             placeholder="Ví dụ: Cơ sở dữ liệu"
+            :list="subjectListId"
+            autocomplete="off"
             :error="errors.subject"
             :disabled="generating"
             data-testid="plan-subject"
           />
+          <datalist :id="subjectListId">
+            <option v-for="name in mySubjectNames" :key="name" :value="name" />
+          </datalist>
         </div>
 
         <BaseInput
