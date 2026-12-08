@@ -41,6 +41,11 @@ class VideoMaterialsMigrationTest extends TestCase
 
     private const V3 = 'database/migrations/2026_12_02_000003_create_video_watch_heartbeats_table.php';
 
+    /** MÔN-HỌC-1 – chạy SAU V1 và cũng đổi bảng documents: phải gỡ trước khi rollback V1, chạy lại sau V3. */
+    private const SUBJECTS = 'database/migrations/2026_12_08_000001_create_subjects_table.php';
+
+    private const DOCUMENT_SUBJECT = 'database/migrations/2026_12_08_000002_add_subject_id_to_documents_table.php';
+
     private const FILE_COLUMNS = ['file_path', 'original_name', 'mime_type', 'file_size'];
 
     protected function setUp(): void
@@ -700,6 +705,8 @@ class VideoMaterialsMigrationTest extends TestCase
         $this->load(self::V1)->up();
         $this->load(self::V2)->up();
         $this->load(self::V3)->up();
+        $this->load(self::SUBJECTS)->up();
+        $this->load(self::DOCUMENT_SUBJECT)->up();
         $this->assertSame($before, $snapshot());
     }
 
@@ -727,6 +734,8 @@ class VideoMaterialsMigrationTest extends TestCase
     /** Rollback V3 → V2 → V1 – trạng thái trước P0.5. */
     private function rollbackAll(): void
     {
+        $this->load(self::DOCUMENT_SUBJECT)->down();
+        $this->load(self::SUBJECTS)->down();
         $this->load(self::V3)->down();
         $this->load(self::V2)->down();
         $this->load(self::V1)->down();
