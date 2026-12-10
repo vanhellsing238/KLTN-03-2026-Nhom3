@@ -44,6 +44,8 @@ return [
         'model' => env('OPENAI_MODEL', 'gpt-4o-mini'),
         'base_url' => env('OPENAI_BASE_URL', 'https://api.openai.com/v1'),
         'timeout' => (int) env('OPENAI_TIMEOUT', 90),
+        // AI-FALLBACK: model dự phòng (phân tách dấu phẩy), thử lần lượt khi model chính trả 429/503/404
+        'fallback_models' => env('OPENAI_FALLBACK_MODELS', ''),
     ],
 
 ];

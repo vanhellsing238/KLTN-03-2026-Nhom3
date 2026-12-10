@@ -4,14 +4,14 @@ namespace App\Services\Ai;
 
 use App\Exceptions\AiChatException;
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Support\Facades\Http;
 
 /**
  * Gọi endpoint tương thích OpenAI Chat Completions (đã kiểm chứng: Google Gemini qua OPENAI_BASE_URL) cho trợ lý hỏi
  * đáp (CHATBOT-MVP). Tách riêng khỏi OpenAiQuizGenerator – không ảnh hưởng luồng tạo quiz.
  *
  * - Cấu hình lấy từ config/services.php (OPENAI_API_KEY, OPENAI_MODEL, OPENAI_BASE_URL, OPENAI_TIMEOUT); không hardcode.
- * - Gọi đúng MỘT lần, KHÔNG thử lại (tránh tăng chi phí); timeout hữu hạn (tối đa MAX_TIMEOUT_SECONDS).
+ * - Mỗi model gọi một lần; chỉ thử model dự phòng (OPENAI_FALLBACK_MODELS) khi gặp 429/503/404 – xem ChatCompletionsTransport;
+ * timeout hữu hạn (tối đa MAX_TIMEOUT_SECONDS).
  * - Không ghi log header Authorization, prompt hay nội dung trả về; lỗi chỉ mang mã HTTP của provider.
  */
 class OpenAiChatClient
@@ -44,12 +44,9 @@ class OpenAiChatClient
         }
 
         try {
-            $response = Http::withToken($apiKey)
-                ->acceptJson()
-                ->timeout($timeout)
-                ->connectTimeout(10)
-                ->post(rtrim($baseUrl, '/').'/chat/completions', [
-                    'model' => $model,
+            // AI-FALLBACK: 429/503/404 ở model chính thì thử các model trong OPENAI_FALLBACK_MODELS
+            ['response' => $response, 'model' => $model] = app(ChatCompletionsTransport::class)->post(
+                $apiKey, $baseUrl, $timeout, [
                     'messages' => $messages,
                     'temperature' => 0.2,
                 ]);

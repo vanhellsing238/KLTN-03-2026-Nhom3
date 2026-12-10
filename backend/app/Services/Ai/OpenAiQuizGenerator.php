@@ -4,7 +4,6 @@ namespace App\Services\Ai;
 
 use App\Exceptions\AiGenerationException;
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Support\Facades\Http;
 use JsonException;
 
 /**
@@ -36,12 +35,9 @@ class OpenAiQuizGenerator
         }
 
         try {
-            $response = Http::withToken($apiKey)
-                ->acceptJson()
-                ->timeout($timeout)
-                ->connectTimeout(10)
-                ->post(rtrim((string) config('services.openai.base_url'), '/').'/chat/completions', [
-                    'model' => $model,
+            // AI-FALLBACK: 429/503/404 ở model chính thì thử các model trong OPENAI_FALLBACK_MODELS
+            ['response' => $response, 'model' => $model] = app(ChatCompletionsTransport::class)->post(
+                $apiKey, (string) config('services.openai.base_url'), $timeout, [
                     'messages' => [
                         ['role' => 'system', 'content' => $this->systemPrompt()],
                         ['role' => 'user', 'content' => $this->userPrompt($materialTitle, $content, $questionCount)],

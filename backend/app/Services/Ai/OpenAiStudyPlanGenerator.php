@@ -5,14 +5,13 @@ namespace App\Services\Ai;
 use App\Enums\StudyPlanTaskType;
 use App\Exceptions\StudyPlanException;
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Support\Facades\Http;
 use JsonException;
 
 /**
  * Gọi endpoint tương thích OpenAI Chat Completions (Structured Outputs – json_schema strict) để AI đề xuất lộ trình học
  * (ROADMAP-B). Cấu hình lấy từ config/services.php (OPENAI_*), không hardcode.
  *
- * - Gọi đúng MỘT lần, KHÔNG thử lại (tránh tăng chi phí); timeout hữu hạn.
+ * - Mỗi model gọi một lần; chỉ thử model dự phòng (OPENAI_FALLBACK_MODELS) khi gặp 429/503/404 – xem ChatCompletionsTransport; timeout hữu hạn.
  * - Không ghi log header Authorization, prompt hay nội dung trả về.
  * - Chỉ trả dữ liệu thô đã decode – KHÔNG tin tưởng: StudyPlanValidator kiểm tra độc lập trước khi lưu.
  */
@@ -39,12 +38,9 @@ class OpenAiStudyPlanGenerator
         }
 
         try {
-            $response = Http::withToken($apiKey)
-                ->acceptJson()
-                ->timeout($timeout)
-                ->connectTimeout(10)
-                ->post(rtrim($baseUrl, '/').'/chat/completions', [
-                    'model' => $model,
+            // AI-FALLBACK: 429/503/404 ở model chính thì thử các model trong OPENAI_FALLBACK_MODELS
+            ['response' => $response, 'model' => $model] = app(ChatCompletionsTransport::class)->post(
+                $apiKey, $baseUrl, $timeout, [
                     'messages' => [
                         ['role' => 'system', 'content' => $systemPrompt],
                         ['role' => 'user', 'content' => $userPrompt],
