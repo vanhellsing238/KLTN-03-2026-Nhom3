@@ -201,10 +201,6 @@ async function confirmDetach() {
           buộc để công bố.
         </p>
       </div>
-      <BaseAlert tone="warning" title="Tạo quiz bằng AI chưa khả dụng">
-        Chức năng yêu cầu AI tạo quiz và duyệt quiz thuộc giai đoạn P0.2c. Hiện chỉ quản lý được
-        quiz đã có trong hệ thống; không có chức năng tạo quiz hay soạn câu hỏi thủ công.
-      </BaseAlert>
       <BaseAlert v-if="hasEnrollments" tone="info">
         Khóa học đã có sinh viên đăng ký: không đổi được trạng thái bắt buộc, không gỡ được quiz;
         chỉ thêm quiz không bắt buộc đã duyệt và sắp xếp.
@@ -238,7 +234,7 @@ async function confirmDetach() {
         v-else-if="quizzes.length === 0"
         icon="quiz"
         title="Chưa có quiz"
-        description="Quiz sẽ xuất hiện ở đây sau khi chức năng tạo quiz bằng AI (P0.2c) được triển khai."
+        description="Dùng phần Tạo quiz bằng AI để tạo quiz từ học liệu; quiz đã duyệt sẽ xuất hiện ở đây."
       />
       <ul v-else class="flex flex-col gap-space-sm">
         <li

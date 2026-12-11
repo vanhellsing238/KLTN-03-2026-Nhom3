@@ -141,10 +141,7 @@ async function confirm(reason) {
             </span>
           </li>
         </ul>
-        <p class="mt-space-xs">
-          Quiz bắt buộc phải do AI tạo và được duyệt – chức năng tạo quiz AI thuộc giai đoạn P0.2c,
-          hiện chưa khả dụng.
-        </p>
+        <p class="mt-space-xs">Quiz bắt buộc phải do AI tạo và được quản trị viên duyệt.</p>
       </BaseAlert>
     </div>
     <p v-else class="font-body-sm text-body-sm text-on-surface-variant">

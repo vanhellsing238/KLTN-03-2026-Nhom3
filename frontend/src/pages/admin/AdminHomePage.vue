@@ -62,7 +62,7 @@ onMounted(verifyAccess)
       v-else
       icon="school"
       title="Quản lý khóa học"
-      description="Tạo khóa học, tải và quản lý học liệu, quiz, điều kiện hoàn thành, công bố khóa học. Tạo quiz bằng AI (P0.2c) và thu hồi chứng chỉ (P0.3) chưa khả dụng."
+      description="Tạo khóa học, tải và quản lý học liệu, tạo quiz bằng AI, điều kiện hoàn thành, công bố khóa học."
     >
       <BaseButton variant="dark" icon-right="arrow_forward" :to="{ name: 'admin-courses' }">
         Đi tới quản lý khóa học
