@@ -261,7 +261,7 @@ onBeforeUnmount(() => {
     <header class="flex flex-col gap-space-xs">
       <h1 class="font-headline-lg text-headline-lg text-on-surface">Trợ lý AI</h1>
       <p class="max-w-2xl font-body-md text-body-md text-on-surface-variant">
-        Hỏi đáp dựa trên học liệu của các khóa học bạn đã đăng ký. Câu trả lời do AI tạo, hãy đối
+        Hỏi đáp trong phạm vi môn học của khóa học bạn đã đăng ký. Câu trả lời do AI tạo, hãy đối
         chiếu với học liệu được trích dẫn.
       </p>
     </header>
@@ -382,7 +382,7 @@ onBeforeUnmount(() => {
                 </span>
               </div>
               <p class="truncate font-label-sm text-label-sm text-primary-fixed-dim">
-                {{ conversation ? conversation.title : 'Trả lời dựa trên học liệu khóa học' }}
+                {{ conversation ? conversation.title : 'Trả lời trong phạm vi môn học' }}
               </p>
             </div>
           </div>
@@ -421,7 +421,7 @@ onBeforeUnmount(() => {
             v-else-if="detailStatus === 'idle'"
             icon="smart_toy"
             title="Chọn hoặc tạo một cuộc trò chuyện"
-            description="Mỗi cuộc trò chuyện gắn với một khóa học; trợ lý chỉ trả lời dựa trên học liệu của khóa học đó."
+            description="Mỗi cuộc trò chuyện gắn với một khóa học; trợ lý chỉ trả lời trong phạm vi môn học của khóa học đó."
           />
           <template v-else-if="conversation">
             <div
@@ -439,8 +439,8 @@ onBeforeUnmount(() => {
               >
                 Chào bạn! 👋 Hãy đặt câu hỏi về nội dung khóa học
                 <strong>{{ conversation.course.title }}</strong
-                >. Mình sẽ trả lời dựa trên học liệu văn bản của khóa và ghi rõ nguồn; nếu học liệu
-                không có thông tin, mình sẽ nói rõ là chưa tìm thấy.
+                >. Mình ưu tiên học liệu của khóa và ghi rõ nguồn; phần nào không có trong học liệu
+                mình sẽ ghi là kiến thức chung. Câu hỏi ngoài môn học mình sẽ không trả lời.
               </div>
             </div>
             <ChatMessageBubble
@@ -527,7 +527,7 @@ onBeforeUnmount(() => {
                 class="w-full resize-none bg-transparent px-space-sm py-1.5 font-body-sm text-body-sm text-on-surface placeholder-on-surface-variant focus:outline-none disabled:cursor-not-allowed"
                 :placeholder="
                   detailStatus === 'ready'
-                    ? 'Hỏi AI về khái niệm, nội dung trong học liệu của khóa học...'
+                    ? 'Hỏi AI về khái niệm, nội dung của môn học...'
                     : 'Chọn hoặc tạo cuộc trò chuyện để bắt đầu hỏi'
                 "
                 data-testid="chat-input"
@@ -561,7 +561,7 @@ onBeforeUnmount(() => {
                 </span>
               </span>
               <span class="flex items-center gap-1 text-secondary">
-                <MaterialIcon name="security" :size="12" /> Chỉ dùng học liệu của khóa học
+                <MaterialIcon name="security" :size="12" /> Chỉ trả lời trong phạm vi môn học
               </span>
             </div>
           </form>

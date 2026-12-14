@@ -24,7 +24,8 @@ use Illuminate\Support\Str;
  * 4. Chấm điểm bằng từ khóa, không phân biệt hoa thường; bỏ từ dừng; cụm hai từ liền nhau được cộng thêm (tiếng Việt
  *    nhiều từ ghép); tiêu đề học liệu khớp cũng được cộng. Câu hỏi CÓ DẤU → so khớp nguyên dấu (tránh "động" khớp nhầm
  *    "dòng"); câu hỏi gõ không dấu, hoặc văn bản ở dạng dấu tách rời (NFD – máy chủ không có ext-intl để chuẩn hóa)
- *    → so khớp không dấu. Câu hỏi trước trong hội thoại được tính với trọng số thấp hơn (hỗ trợ câu hỏi nối tiếp).
+ *    → so khớp không dấu. Câu hỏi trước trong hội thoại chỉ được tính (trọng số thấp hơn) khi câu hỏi
+ *    này là câu nối tiếp (isFollowUp) – câu hỏi chủ đề mới không kéo theo học liệu của câu trước.
  * 5. Lấy các đoạn điểm > 0, điểm cao trước, tổng ≤ MAX_CONTEXT_CHARS ký tự (kể cả tiêu đề nguồn); trình bày theo thứ tự
  *    học liệu trong khóa học.
  */
@@ -40,6 +41,12 @@ class CourseChatContextRetriever
     public const MAX_DOCUMENTS = 50;
 
     private const PREVIOUS_QUESTION_WEIGHT = 0.5;
+
+    /** Câu nối tiếp thường ngắn; câu dài hơn ngần này từ được coi là đủ nghĩa */
+    private const FOLLOW_UP_MAX_WORDS = 12;
+
+    /** Từ/cụm từ cho thấy câu hỏi nhắc lại nội dung vừa trao đổi (có dấu, và dạng không dấu khi không gây nhầm) */
+    private const FOLLOW_UP_PATTERN = '/(?<!\p{L})(nó|chúng|đó|này|trên|vừa rồi|vừa nói|ở trên|vậy|ví dụ|thêm|nữa|chi tiết|cụ thể|vi du|them|nua|chi tiet|cu the)(?!\p{L})/u';
 
     /** Tiêu đề chỉ tự đưa học liệu vào ngữ cảnh khi khớp đủ mạnh (≥ một cụm hai từ), không chỉ một từ chung chung */
     private const MIN_TITLE_ONLY_SCORE = 1.0;
@@ -74,7 +81,7 @@ class CourseChatContextRetriever
         }
 
         $terms = $this->terms($question, 1.0);
-        if ($previousQuestion !== null && trim($previousQuestion) !== '') {
+        if ($previousQuestion !== null && trim($previousQuestion) !== '' && ($terms === [] || $this->isFollowUp($question))) {
             foreach ($this->terms($previousQuestion, self::PREVIOUS_QUESTION_WEIGHT) as $key => $term) {
                 $terms[$key] ??= $term;
             }
@@ -128,6 +135,13 @@ class CourseChatContextRetriever
         }
 
         return new ChatContext(implode("\n\n", $parts), $sources, count($documents));
+    }
+
+    private function isFollowUp(string $question): bool
+    {
+        $words = preg_split('/\s+/u', trim($question)) ?: [];
+
+        return count($words) <= self::FOLLOW_UP_MAX_WORDS && preg_match(self::FOLLOW_UP_PATTERN, mb_strtolower($question)) === 1;
     }
 
     /**

@@ -275,34 +275,125 @@ class StudentChatApiTest extends TestCase
         $this->assertStringNotContainsString('Một bảng có mấy khóa chính?', json_encode($messages, JSON_UNESCAPED_UNICODE));
     }
 
-    public function test_no_relevant_context_returns_honest_answer_without_calling_ai(): void
+    public function test_in_subject_question_without_material_is_answered_from_general_knowledge(): void
     {
-        Http::fake();
-        $conversation = $this->conversation();
+        $answer = CourseChatService::GENERAL_KNOWLEDGE_LABEL.' Deadlock là khi hai giao dịch chờ nhau.';
+        $this->fakeAnswer($answer);
+        $this->course->forceFill(['subject' => 'Cơ sở dữ liệu quan hệ', 'description' => 'Nhập môn SQL'])->save();
 
-        $response = $this->ask($conversation, 'Thuật toán Dijkstra hoạt động ra sao?')->assertCreated();
-
-        $response->assertJsonPath('data.context_found', false)
-            ->assertJsonPath('data.assistant_message.content', CourseChatService::NOT_FOUND_ANSWER)
+        $this->ask($this->conversation(), 'Deadlock nghĩa thế nào?')->assertCreated()
+            ->assertJsonPath('data.context_found', false)
+            ->assertJsonPath('data.assistant_message.content', $answer)
             ->assertJsonPath('data.assistant_message.sources', []);
-        Http::assertNothingSent();
-        $this->assertSame(2, AiMessage::query()->count());
-        $this->assertSame([], AiMessage::query()->where('role', 'assistant')->sole()->sources);
+
+        $this->assertStringContainsString('(không tìm thấy đoạn học liệu liên quan)', $this->sentPrompt());
+        $system = Http::recorded()[0][0]->data()['messages'][0]['content'];
+        foreach (['Cơ sở dữ liệu quan hệ', 'Nhập môn SQL', CourseChatService::OUT_OF_SCOPE_TOKEN] as $expected) {
+            $this->assertStringContainsString($expected, $system);
+        }
     }
 
-    public function test_course_without_extracted_text_returns_no_material_answer(): void
+    public function test_uncited_material_is_not_shown_as_source(): void
     {
-        Http::fake();
+        // "bảng" khớp từ khóa nhưng câu trả lời không dùng học liệu
+        $this->fakeAnswer(CourseChatService::GENERAL_KNOWLEDGE_LABEL.' Bảng tạm chỉ tồn tại trong phiên.');
+
+        $this->ask($this->conversation(), 'Bảng tạm là gì?')->assertCreated()
+            ->assertJsonPath('data.assistant_message.sources', []);
+    }
+
+    /** @return array<string, array{0: string}> */
+    public static function outOfScopeAnswers(): array
+    {
+        return [
+            'mã ngoài môn học' => [CourseChatService::OUT_OF_SCOPE_TOKEN],
+            'mã kèm chữ thừa' => ['`'.CourseChatService::OUT_OF_SCOPE_TOKEN."`\n1 + 2 = 3."],
+            'AI tự viết chưa tìm thấy' => ['Mình chưa tìm thấy thông tin này trong học liệu của khóa học.'],
+        ];
+    }
+
+    #[DataProvider('outOfScopeAnswers')]
+    public function test_question_outside_subject_is_refused(string $aiAnswer): void
+    {
+        $this->fakeAnswer($aiAnswer);
+        $conversation = $this->conversation();
+
+        // "bảng" khớp từ khóa với học liệu nên AI vẫn được hỏi
+        $this->ask($conversation, 'Bảng cửu chương 1 + 2 bằng mấy?')->assertCreated()
+            ->assertJsonPath('data.context_found', false)
+            ->assertJsonPath('data.assistant_message.content', CourseChatService::OUT_OF_SCOPE_ANSWER)
+            ->assertJsonPath('data.assistant_message.sources', []);
+    }
+
+    public function test_partial_answer_with_citation_is_kept(): void
+    {
+        $answer = 'Mình chưa tìm thấy thông tin về lịch sử, nhưng khóa chính là duy nhất [Tài liệu 1].';
+        $this->fakeAnswer($answer);
+
+        $this->ask($this->conversation(), 'Lịch sử khóa chính?')->assertCreated()
+            ->assertJsonPath('data.assistant_message.content', $answer)
+            ->assertJsonPath('data.assistant_message.sources.0.document_id', $this->material->document_id);
+    }
+
+    public function test_out_of_scope_pairs_are_not_sent_as_history(): void
+    {
+        $conversation = $this->conversation();
+        foreach ([['user', 'Thủ đô nước Pháp?'], ['assistant', 'Mình chưa tìm thấy thông tin này trong học liệu của khóa học. Giải thích thêm (ngoài học liệu): Paris.'],
+            ['user', 'Bảng là gì?'], ['assistant', 'Bảng gồm các dòng [Tài liệu 1].']] as [$role, $content]) {
+            (new AiMessage)->forceFill(['conversation_id' => $conversation->id, 'role' => $role, 'content' => $content, 'created_at' => now()])->save();
+        }
+        $this->fakeAnswer();
+
+        $this->ask($conversation, 'Khóa chính là gì?')->assertCreated();
+
+        $messages = Http::recorded()->last()[0]->data()['messages'];
+        $this->assertSame(['system', 'user', 'assistant', 'user'], array_column($messages, 'role'));
+        $this->assertSame('Bảng là gì?', $messages[1]['content']);
+        $this->assertStringNotContainsString('Paris', json_encode($messages, JSON_UNESCAPED_UNICODE));
+    }
+
+    public function test_new_topic_does_not_reuse_material_of_previous_question(): void
+    {
+        $this->fakeAnswer();
+        $conversation = $this->conversation();
+        $this->ask($conversation, 'Khóa chính là gì?')->assertCreated();
+
+        // Chủ đề mới không có trong học liệu: không gửi kèm học liệu của câu trước
+        $this->ask($conversation, 'Thuật toán Dijkstra hoạt động ra sao?')->assertCreated();
+        $messages = Http::recorded()->last()[0]->data()['messages'];
+        $this->assertStringContainsString('(không tìm thấy đoạn học liệu liên quan)', end($messages)['content']);
+
+        // Chủ đề thuộc học liệu khác: chỉ lấy học liệu đó
+        $other = $this->material('Mạng', 'Giao thức TCP truyền tin cậy.');
+        $this->ask($conversation, 'Giao thức TCP là gì?')->assertCreated()
+            ->assertJsonPath('data.assistant_message.sources', [['document_id' => $other->document_id, 'title' => 'Mạng']]);
+    }
+
+    public function test_follow_up_question_still_uses_previous_topic(): void
+    {
+        $this->fakeAnswer();
+        $conversation = $this->conversation();
+        $this->ask($conversation, 'Khóa chính là gì?')->assertCreated();
+
+        $this->ask($conversation, 'Cho ví dụ về nó?')->assertCreated()
+            ->assertJsonPath('data.context_found', true)
+            ->assertJsonPath('data.assistant_message.sources.0.document_id', $this->material->document_id);
+        Http::assertSentCount(2);
+    }
+
+    public function test_course_without_extracted_text_still_answers_in_subject_questions(): void
+    {
+        $answer = CourseChatService::GENERAL_KNOWLEDGE_LABEL.' Khóa chính định danh mỗi dòng.';
+        $this->fakeAnswer($answer);
         $empty = Course::factory()->published()->create();
         $this->material('Chưa trích xuất', null, $empty);
         $this->material('Chuỗi rỗng', '', $empty);
         $this->enroll($this->student, $empty);
-        $conversation = $this->conversation(course: $empty);
 
-        $this->ask($conversation, 'Khóa chính là gì?')->assertCreated()
+        $this->ask($this->conversation(course: $empty), 'Khóa chính là gì?')->assertCreated()
             ->assertJsonPath('data.context_found', false)
-            ->assertJsonPath('data.assistant_message.content', CourseChatService::NO_MATERIAL_ANSWER);
-        Http::assertNothingSent();
+            ->assertJsonPath('data.assistant_message.content', $answer)
+            ->assertJsonPath('data.assistant_message.sources', []);
     }
 
     public function test_context_excludes_other_courses_retired_video_and_deleted_materials(): void
@@ -397,7 +488,7 @@ class StudentChatApiTest extends TestCase
 
     public function test_ask_is_throttled(): void
     {
-        Http::fake();
+        $this->fakeAnswer();
         $conversation = $this->conversation();
         for ($i = 0; $i < 10; $i++) {
             $this->ask($conversation, 'Thuật toán Dijkstra?')->assertCreated();
