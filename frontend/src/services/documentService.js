@@ -15,6 +15,11 @@ import http, { ensureCsrfCookie, hasSessionCookie } from './http'
  *          | 409 already_extracted / extraction_in_progress | 422 file_corrupted, pdf_encrypted, archive_too_large,
  *            unsupported_type, pdf_too_complex, resource_limit | 500 file_missing, extraction_error | 429 | 404
  *   GET    /documents/{id}/content → 200 { data: Content } | 409 content_not_ready | 404
+ *   GET    /documents/{id}/summary → 200 { data: Summary } | 409 summary_not_ready | 404
+ *   POST   /documents/{id}/summary (không body, throttle 5/phút, gọi AI đồng bộ) → 200 { data: Summary }
+ *          | 409 content_not_ready / summary_in_progress | 502, 503, 504 ai_* | 429 | 404
+ *   Summary = { overview, key_points: [{ title, description }], terms: [{ term, explanation }], input_truncated,
+ *               input_limit, generated_at }
  *
  *   Document = { id, title, subject, original_name, mime_type, file_type, file_size,
  *                has_content, has_summary, created_at, updated_at }
@@ -25,6 +30,9 @@ export const DOCUMENT_ENDPOINT = '/documents'
 
 /** Thời gian chờ tối đa cho yêu cầu trích xuất (đã duyệt S4: 120 giây); không tự gửi lại khi quá thời gian */
 export const DOCUMENT_EXTRACT_TIMEOUT_MS = 120 * 1000
+
+/** Máy chủ có thể phải thử thêm model AI dự phòng nên chờ lâu hơn mức mặc định; không tự gửi lại */
+export const DOCUMENT_SUMMARY_TIMEOUT_MS = 180 * 1000
 
 export const EXTRACTION_STATUSES = Object.freeze([
   'not_started',
@@ -163,4 +171,35 @@ export async function extractDocument(id) {
 export async function getDocumentContent(id) {
   const { data: body } = await http.get(`${DOCUMENT_ENDPOINT}/${encodeURIComponent(id)}/content`)
   return toExtractedContent(body?.data)
+}
+
+function toSummary(raw) {
+  if (typeof raw?.overview !== 'string' || !Array.isArray(raw.key_points)) {
+    throw new InvalidResponseError()
+  }
+  return {
+    overview: raw.overview,
+    keyPoints: raw.key_points,
+    terms: Array.isArray(raw.terms) ? raw.terms : [],
+    inputTruncated: raw.input_truncated === true,
+    inputLimit: Number(raw.input_limit) || 0,
+    generatedAt: raw.generated_at ?? null,
+  }
+}
+
+/** Bản tóm tắt AI đã lưu (409 summary_not_ready khi chưa có) */
+export async function getDocumentSummary(id) {
+  const { data: body } = await http.get(`${DOCUMENT_ENDPOINT}/${encodeURIComponent(id)}/summary`)
+  return toSummary(body?.data)
+}
+
+/** Yêu cầu AI tóm tắt (hoặc tóm tắt lại) tài liệu */
+export async function generateDocumentSummary(id) {
+  await ensureCsrf()
+  const { data: body } = await http.post(
+    `${DOCUMENT_ENDPOINT}/${encodeURIComponent(id)}/summary`,
+    undefined,
+    { timeout: DOCUMENT_SUMMARY_TIMEOUT_MS },
+  )
+  return toSummary(body?.data)
 }

@@ -6,7 +6,7 @@ use Illuminate\Http\JsonResponse;
 use RuntimeException;
 
 /**
- * Lỗi khi tạo quiz bằng AI. Trả { message, code } (cùng dạng các exception nghiệp vụ khác).
+ * Lỗi khi tạo quiz hoặc tóm tắt tài liệu bằng AI. Trả { message, code } (cùng dạng các exception nghiệp vụ khác).
  * Thông báo KHÔNG bao giờ chứa API key, header, nội dung học liệu hay phản hồi thô của provider.
  */
 class AiGenerationException extends RuntimeException
@@ -63,6 +63,14 @@ class AiGenerationException extends RuntimeException
     public static function invalidOutput(array $reasons): self
     {
         return new self(self::INVALID_OUTPUT, 'AI trả về bộ câu hỏi không hợp lệ nên chưa được lưu. Vui lòng tạo lại.', 502, $reasons);
+    }
+
+    /**
+     * @param  list<string>  $reasons
+     */
+    public static function invalidSummary(array $reasons): self
+    {
+        return new self(self::INVALID_OUTPUT, 'AI trả về bản tóm tắt không hợp lệ nên chưa được lưu. Vui lòng thử lại.', 502, $reasons);
     }
 
     public function render(): JsonResponse

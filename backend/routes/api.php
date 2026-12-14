@@ -5,10 +5,11 @@ use App\Http\Controllers\Api\Admin\AdminCourseAiQuizController;
 use App\Http\Controllers\Api\Admin\AdminCourseController;
 use App\Http\Controllers\Api\Admin\AdminCourseMaterialController;
 use App\Http\Controllers\Api\Admin\AdminCourseQuizController;
-use App\Http\Controllers\Api\CourseCoverController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CourseCoverController;
 use App\Http\Controllers\Api\DocumentController;
 use App\Http\Controllers\Api\DocumentExtractionController;
+use App\Http\Controllers\Api\DocumentSummaryController;
 use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\Student\StudentAnalyticsController;
 use App\Http\Controllers\Api\Student\StudentCertificateController;
@@ -64,6 +65,11 @@ Route::middleware(['auth:sanctum', 'role:student'])->prefix('documents')->name('
         ->whereNumber('document')->middleware('throttle:10,1')->name('extract');
     Route::get('/{document}/content', [DocumentExtractionController::class, 'show'])
         ->whereNumber('document')->middleware('throttle:60,1')->name('content');
+    // AI-SUMMARY – tóm tắt bằng AI (đồng bộ); gọi AI nên throttle chặt, bộ đếm riêng
+    Route::get('/{document}/summary', [DocumentSummaryController::class, 'show'])
+        ->whereNumber('document')->middleware('throttle:60,1')->name('summary.show');
+    Route::post('/{document}/summary', [DocumentSummaryController::class, 'store'])
+        ->whereNumber('document')->middleware('throttle:5,1,document-summary')->name('summary.store');
 });
 
 // P0.2b-5 – khóa học, đăng ký và học liệu dành cho sinh viên. {course}, {document} được tìm trong controller (sau

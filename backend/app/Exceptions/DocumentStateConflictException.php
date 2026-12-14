@@ -16,6 +16,10 @@ class DocumentStateConflictException extends RuntimeException
 
     public const CONTENT_NOT_READY = 'content_not_ready';
 
+    public const SUMMARY_IN_PROGRESS = 'summary_in_progress';
+
+    public const SUMMARY_NOT_READY = 'summary_not_ready';
+
     private function __construct(public readonly string $errorCode, string $message)
     {
         parent::__construct($message);
@@ -34,6 +38,16 @@ class DocumentStateConflictException extends RuntimeException
     public static function contentNotReady(): self
     {
         return new self(self::CONTENT_NOT_READY, 'Tài liệu chưa có nội dung văn bản. Hãy trích xuất nội dung trước.');
+    }
+
+    public static function summaryInProgress(): self
+    {
+        return new self(self::SUMMARY_IN_PROGRESS, 'AI đang tóm tắt tài liệu này. Vui lòng chờ trong giây lát.');
+    }
+
+    public static function summaryNotReady(): self
+    {
+        return new self(self::SUMMARY_NOT_READY, 'Tài liệu chưa có bản tóm tắt.');
     }
 
     public function render(): JsonResponse

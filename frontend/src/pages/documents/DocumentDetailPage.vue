@@ -7,10 +7,10 @@ import BaseCard from '@/components/base/BaseCard.vue'
 import EmptyState from '@/components/base/EmptyState.vue'
 import MaterialIcon from '@/components/base/MaterialIcon.vue'
 import SkeletonBlock from '@/components/base/SkeletonBlock.vue'
-import StatusChip from '@/components/base/StatusChip.vue'
 import DeleteDocumentDialog from '@/components/features/documents/DeleteDocumentDialog.vue'
 import DocumentContentPanel from '@/components/features/documents/DocumentContentPanel.vue'
 import DocumentFileIcon from '@/components/features/documents/DocumentFileIcon.vue'
+import DocumentSummaryPanel from '@/components/features/documents/DocumentSummaryPanel.vue'
 import { DOCUMENT_TYPES } from '@/config/documentTypes'
 import { normalizeApiError } from '@/services/apiError'
 import { getDocument } from '@/services/documentService'
@@ -220,22 +220,7 @@ async function confirmDelete() {
         @refresh="loadDocument({ silent: true })"
       />
 
-      <BaseCard aria-labelledby="summary-heading">
-        <div class="flex flex-col gap-space-sm">
-          <div class="flex flex-wrap items-center gap-space-sm">
-            <MaterialIcon name="auto_awesome" :size="20" class="text-ai-accent" />
-            <h2 id="summary-heading" class="font-headline-sm text-headline-sm text-on-surface">
-              Tóm tắt AI
-            </h2>
-            <StatusChip v-if="document.hasSummary" tone="ai" icon="check">Đã có tóm tắt</StatusChip>
-            <StatusChip v-else tone="neutral" icon="schedule">Chưa có</StatusChip>
-          </div>
-          <p class="font-body-sm text-body-sm text-on-surface-variant">
-            Tóm tắt nội dung và tạo câu hỏi trắc nghiệm từ tài liệu này sẽ được bổ sung ở giai đoạn
-            tiếp theo. Nội dung do AI tạo luôn được ghi nhãn để bạn đối chiếu với tài liệu gốc.
-          </p>
-        </div>
-      </BaseCard>
+      <DocumentSummaryPanel :document="document" @refresh="loadDocument({ silent: true })" />
     </template>
 
     <DeleteDocumentDialog

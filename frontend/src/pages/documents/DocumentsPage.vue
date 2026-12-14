@@ -155,8 +155,8 @@ async function confirmDelete() {
             Tài liệu học tập
           </h1>
           <p class="font-body-md text-body-md leading-relaxed text-on-surface-variant">
-            Tải lên giáo trình, slide bài giảng (PDF, DOCX, PPTX, TXT) và sắp xếp theo môn học. Tóm
-            tắt và tạo câu hỏi bằng AI từ tài liệu sẽ được bổ sung ở giai đoạn tiếp theo.
+            Tải lên giáo trình, slide bài giảng (PDF, DOCX, PPTX, TXT) và sắp xếp theo môn học. Mở
+            một tài liệu để trích xuất nội dung và tóm tắt bằng AI.
           </p>
         </div>
         <dl class="flex shrink-0 items-center gap-space-sm">
