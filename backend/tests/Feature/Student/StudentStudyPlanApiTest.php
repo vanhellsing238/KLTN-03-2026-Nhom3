@@ -227,6 +227,7 @@ class StudentStudyPlanApiTest extends TestCase
             $plan['stages'][0]['tasks'][0]['ref'] = 'm2';
             $plan['stages'][0]['tasks'][1]['ref'] = 'M99';
             $plan['stages'][1]['tasks'][0]['ref'] = 'Q1';
+            $plan['stages'][0]['tasks'][0]['description'] = 'Đọc tài liệu M2 rồi làm Q1; bỏ qua M99 và AM2.';
 
             return $plan;
         }));
@@ -243,6 +244,7 @@ class StudentStudyPlanApiTest extends TestCase
             ->assertJsonPath('data.stages.0.tasks.0.ref', [
                 'kind' => 'material', 'id' => $todoLink->document_id, 'course_id' => $course->id, 'title' => 'Chương 2 – SQL nâng cao',
             ])
+            ->assertJsonPath('data.stages.0.tasks.0.description', 'Đọc tài liệu “Chương 2 – SQL nâng cao” rồi làm “Quiz cuối khóa”; bỏ qua M99 và AM2.')
             ->assertJsonPath('data.stages.0.tasks.1.ref', null)
             ->assertJsonPath('data.stages.1.tasks.0.ref.kind', 'quiz')
             ->assertJsonPath('data.stages.1.tasks.0.ref.id', $quiz->id);

@@ -48,7 +48,8 @@ class StudyPlanValidator
             throw StudyPlanException::invalidOutput(['payload_not_object']);
         }
 
-        $overview = $this->text($payload['overview'] ?? null, self::OVERVIEW_MAX);
+        $refs = $this->referenceMap($profile);
+        $overview = $this->text($this->unlabel($payload['overview'] ?? null, $refs), self::OVERVIEW_MAX);
         if ($overview === null || $overview === '') {
             throw StudyPlanException::invalidOutput(['overview_missing']);
         }
@@ -58,7 +59,6 @@ class StudyPlanValidator
             throw StudyPlanException::invalidOutput(['stages_count']);
         }
 
-        $refs = $this->referenceMap($profile);
         $normalizedStages = [];
         $totalTasks = 0;
         foreach ($stages as $s => $stage) {
@@ -66,8 +66,8 @@ class StudyPlanValidator
             if (! is_array($stage)) {
                 throw StudyPlanException::invalidOutput(["{$stageId}_not_object"]);
             }
-            $title = $this->text($stage['title'] ?? null, self::TITLE_MAX);
-            $objective = $this->text($stage['objective'] ?? null, self::TEXT_MAX);
+            $title = $this->text($this->unlabel($stage['title'] ?? null, $refs), self::TITLE_MAX);
+            $objective = $this->text($this->unlabel($stage['objective'] ?? null, $refs), self::TEXT_MAX);
             if ($title === null || $title === '' || $objective === null) {
                 throw StudyPlanException::invalidOutput(["{$stageId}_text"]);
             }
@@ -95,8 +95,8 @@ class StudyPlanValidator
                 if (! is_array($task)) {
                     throw StudyPlanException::invalidOutput(["{$taskId}_not_object"]);
                 }
-                $taskTitle = $this->text($task['title'] ?? null, self::TITLE_MAX);
-                $description = $this->text($task['description'] ?? null, self::TEXT_MAX);
+                $taskTitle = $this->text($this->unlabel($task['title'] ?? null, $refs), self::TITLE_MAX);
+                $description = $this->text($this->unlabel($task['description'] ?? null, $refs), self::TEXT_MAX);
                 $type = is_string($task['type'] ?? null) ? StudyPlanTaskType::tryFrom($task['type']) : null;
                 if ($taskTitle === null || $taskTitle === '' || $description === null || $type === null) {
                     throw StudyPlanException::invalidOutput(["{$taskId}_fields"]);
@@ -134,7 +134,7 @@ class StudyPlanValidator
         }
         $normalizedTips = [];
         foreach ($tips as $tip) {
-            $text = $this->text($tip, self::TIP_MAX);
+            $text = $this->text($this->unlabel($tip, $refs), self::TIP_MAX);
             if ($text !== null && $text !== '' && count($normalizedTips) < self::MAX_TIPS) {
                 $normalizedTips[] = $text;
             }
@@ -168,6 +168,22 @@ class StudyPlanValidator
     /**
      * Chuỗi đã bỏ ký tự điều khiển, gộp khoảng trắng thừa và cắt theo độ dài; null nếu không phải chuỗi.
      */
+    /**
+     * Nhãn tham chiếu nội bộ (M1, Q2…) chỉ dành cho trường ref – nếu AI viết lẫn vào văn bản hiển thị thì thay bằng tên
+     * học liệu/quiz tương ứng để sinh viên không thấy mã nội bộ. Nhãn không có trong hồ sơ được giữ nguyên.
+     *
+     * @param  array<string, array{title: string}>  $refs
+     */
+    private function unlabel(mixed $value, array $refs): mixed
+    {
+        if (! is_string($value) || $refs === []) {
+            return $value;
+        }
+
+        return preg_replace_callback('/(?<![\p{L}\p{N}_])([MQ]\d{1,3})(?![\p{L}\p{N}_])/u',
+            fn (array $m): string => isset($refs[$m[1]]) ? '“'.$refs[$m[1]]['title'].'”' : $m[0], $value) ?? $value;
+    }
+
     private function text(mixed $value, int $max): ?string
     {
         if (! is_string($value)) {
