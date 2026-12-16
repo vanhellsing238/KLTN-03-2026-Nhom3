@@ -46,6 +46,9 @@ return [
         'timeout' => (int) env('OPENAI_TIMEOUT', 90),
         // AI-FALLBACK: model dự phòng (phân tách dấu phẩy), thử lần lượt khi model chính trả 429/503/404
         'fallback_models' => env('OPENAI_FALLBACK_MODELS', ''),
+        // Mức suy nghĩ của model (reasoning_effort) cho chatbot và tóm tắt tài liệu: Gemini 3.x mặc định suy nghĩ lâu
+        // (câu hỏi chatbot có thể vượt 60 giây); "low" giảm còn vài giây. Để trống = không gửi (model không hỗ trợ).
+        'reasoning_effort' => env('OPENAI_REASONING_EFFORT', 'low'),
     ],
 
 ];

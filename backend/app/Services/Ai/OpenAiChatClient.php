@@ -49,7 +49,7 @@ class OpenAiChatClient
                 $apiKey, $baseUrl, $timeout, [
                     'messages' => $messages,
                     'temperature' => 0.2,
-                ]);
+                ] + ChatCompletionsTransport::reasoningOptions());
         } catch (ConnectionException) {
             throw AiChatException::timeout();
         }

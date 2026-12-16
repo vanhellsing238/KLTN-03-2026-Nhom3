@@ -155,4 +155,13 @@ class ChatCompletionsTransportTest extends TestCase
 
         app(OpenAiQuizGenerator::class)->generate('Tiêu đề', 'Nội dung', 5);
     }
+
+    public function test_reasoning_options_follow_config_and_are_omitted_when_empty(): void
+    {
+        config(['services.openai.reasoning_effort' => 'low']);
+        $this->assertSame(['reasoning_effort' => 'low'], ChatCompletionsTransport::reasoningOptions());
+
+        config(['services.openai.reasoning_effort' => ' ']);
+        $this->assertSame([], ChatCompletionsTransport::reasoningOptions());
+    }
 }

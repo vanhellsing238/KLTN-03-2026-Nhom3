@@ -253,7 +253,8 @@ class StudentChatApiTest extends TestCase
         $this->assertStringContainsString('Khóa chính xác định duy nhất mỗi dòng trong bảng.', $prompt);
         $this->assertStringContainsString('Khóa chính là gì?', $prompt);
         Http::assertSent(fn (HttpRequest $request) => $request->hasHeader('Authorization', 'Bearer test-key-not-real')
-            && $request['model'] === 'gemini-test' && $request['messages'][0]['role'] === 'system');
+            && $request['model'] === 'gemini-test' && $request['messages'][0]['role'] === 'system'
+            && $request['reasoning_effort'] === 'low');
     }
 
     public function test_history_of_same_conversation_is_sent_but_not_other_conversations(): void

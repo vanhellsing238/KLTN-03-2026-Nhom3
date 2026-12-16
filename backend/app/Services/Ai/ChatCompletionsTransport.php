@@ -42,6 +42,18 @@ class ChatCompletionsTransport
     }
 
     /**
+     * Tham số reasoning_effort theo cấu hình (rỗng → không gửi) – dùng cho các yêu cầu cần phản hồi nhanh.
+     *
+     * @return array{reasoning_effort?: string}
+     */
+    public static function reasoningOptions(): array
+    {
+        $effort = trim((string) config('services.openai.reasoning_effort', ''));
+
+        return $effort === '' ? [] : ['reasoning_effort' => $effort];
+    }
+
+    /**
      * @param  array<string, mixed>  $body  thân yêu cầu KHÔNG gồm "model" (được điền theo từng lượt thử)
      * @return array{response: Response, model: string} phản hồi cuối cùng và model đã dùng cho phản hồi đó
      *
