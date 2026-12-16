@@ -6,6 +6,8 @@ import MaterialIcon from '@/components/base/MaterialIcon.vue'
 /**
  * Một tin nhắn trong khung trợ lý AI (Stitch "Tổng quan trợ lý học tập AI" – bong bóng bot/người dùng).
  * Nội dung hiển thị dạng VĂN BẢN THUẦN (không v-html): câu trả lời AI có thể chứa ký tự đặc biệt/markdown thô.
+ * Câu trả lời AI: một phần nhỏ Markdown hay gặp (**đậm**, `mã`, gạch đầu dòng "* ", tiêu đề "#") được chuyển thành đoạn
+ * văn bản có kiểu qua template – vẫn không chèn HTML.
  * Nguồn (assistant) do máy chủ xác định; mỗi nguồn liên kết tới trang đọc học liệu của khóa học.
  */
 const props = defineProps({
@@ -17,6 +19,26 @@ const props = defineProps({
 })
 
 const isAssistant = computed(() => props.message.role === 'assistant')
+
+const INLINE_MARKUP = /\*\*([^*\n]+?)\*\*|`([^`\n]+?)`/g
+
+/** Tách câu trả lời AI thành các đoạn { type: 'text'|'bold'|'code', text } để hiển thị kiểu chữ an toàn */
+const assistantSegments = computed(() => {
+  const content = String(props.message.content ?? '')
+    .replace(/^(\s*)[*-]\s+/gm, '$1• ')
+    .replace(/^#{1,6}\s+/gm, '')
+  const segments = []
+  let last = 0
+  for (const match of content.matchAll(INLINE_MARKUP)) {
+    if (match.index > last) segments.push({ type: 'text', text: content.slice(last, match.index) })
+    segments.push(
+      match[1] !== undefined ? { type: 'bold', text: match[1] } : { type: 'code', text: match[2] },
+    )
+    last = match.index + match[0].length
+  }
+  if (last < content.length) segments.push({ type: 'text', text: content.slice(last) })
+  return segments
+})
 
 const timeLabel = computed(() => {
   if (props.pending) return 'Đang gửi…'
@@ -48,7 +70,15 @@ const timeLabel = computed(() => {
         class="space-y-2 rounded-2xl rounded-tl-sm bg-surface-container-lowest p-space-md font-body-sm text-body-sm text-on-surface shadow-sm"
       >
         <p class="break-words whitespace-pre-line" data-testid="chat-message-content">
-          {{ message.content }}
+          <template v-for="(segment, index) in assistantSegments" :key="index">
+            <strong v-if="segment.type === 'bold'" class="font-semibold">{{ segment.text }}</strong>
+            <code
+              v-else-if="segment.type === 'code'"
+              class="rounded bg-surface-container-low px-1 font-mono text-[0.92em]"
+              >{{ segment.text }}</code
+            >
+            <template v-else>{{ segment.text }}</template>
+          </template>
         </p>
         <div
           v-if="message.sources.length"
